@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1B365D" />
+  <meta name="description" content="MEFS - Ministerio Evangelístico Fuego Santo. Calendario de actividades, devocionales diarios y asignaciones de culto." />
+  <title>MEFS — Ministerio Evangelístico Fuego Santo</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --navy: #1B365D;
+      --navy-dark: #122440;
+      --navy-light: #2B4E80;
+      --gold: #C88A2E;
+      --gold-light: #F6EAD4;
+      --gold-dark: #9F691A;
+      --bg: #FAF8F4;
+      --surface: #FFFFFF;
+      --text: #1A202C;
+      --text-muted: #4A5568;
+      --border: #D9D3C7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --success: #166534;
+      --success-bg: #DCFCE7;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(27, 54, 93, 0.08);
+      --font-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: calc(18px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #FFFFFF;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0.7rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(200, 138, 46, 0.65);
+      border-radius: 12px;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.74rem;
+      color: #E8D5B5;
+      font-weight: 500;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      padding: 0.42rem 0.72rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .ctrl-btn:hover, .ctrl-btn:focus-visible {
+      background: rgba(255, 255, 255, 0.26);
+      outline: 2px solid var(--gold);
+      outline-offset: 1px;
+    }
+
+    .ctrl-btn.admin-active {
+      background: var(--gold);
+      color: #122440;
+      border-color: #F6EAD4;
+    }
+
+    /* Desktop Nav */
+    .desktop-nav {
+      background: #FFFFFF;
+      border-bottom: 2px solid var(--border);
+      display: none;
+    }
+
+    .desktop-nav-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0.5rem 1rem;
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: transparent;
+      border: 2px solid transparent;
+      color: var(--navy);
+      font-size: 0.98rem;
+      font-weight: 700;
+      padding: 0.65rem 1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: var(--gold-light);
+    }
+
+    .nav-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 2px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 100;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .mobile-nav-btn {
+      background: transparent;
+      border: none;
+      padding: 0.6rem 0.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mobile-nav-btn .nav-icon {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .mobile-nav-btn.active {
+      color: var(--navy);
+      background: var(--gold-light);
+      border-top: 3px solid var(--gold);
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav { display: block; }
+      .mobile-nav { display: none; }
+      body { padding-bottom: 2rem; }
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2rem;
+    }
+
+    .admin-banner {
+      background: #FFF7E6;
+      border: 2px solid var(--gold);
+      color: var(--navy-dark);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      font-weight: 700;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.2s ease-in;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.9rem;
+    }
+
+    .section-title {
+      font-size: 1.45rem;
+      color: var(--navy);
+      font-weight: 800;
+      margin-bottom: 0.3rem;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .card-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1B365D 0%, #274C7E 65%, #1A3154 100%);
+      color: #FFFFFF;
+      border: none;
+      text-align: center;
+      padding: 1.8rem 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-logo-wrap {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 0.9rem;
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(200, 138, 46, 0.8);
+      border-radius: 50%;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .hero h2 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+
+    .hero .hero-siglas {
+      display: inline-block;
+      background: var(--gold);
+      color: #122440;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 0.2rem 0.8rem;
+      border-radius: 999px;
+      margin-bottom: 0.7rem;
+      letter-spacing: 1px;
+    }
+
+    .hero p {
+      color: #EBF1F8;
+      max-width: 650px;
+      margin: 0 auto;
+      font-size: 0.98rem;
+    }
+
+    /* Info Grid on Home */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+    }
+
+    @media (min-width: 768px) {
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .pastor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .pastor-item {
+      background: #F6F8FB;
+      border-left: 5px solid var(--gold);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+    }
+
+    .pastor-role {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--gold-dark);
+      font-weight: 800;
+    }
+
+    .pastor-name {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .schedule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .schedule-item {
+      background: #FBF7EE;
+      border: 1.5px solid #EBD7B2;
+      border-radius: 12px;
+      padding: 0.75rem 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .schedule-day {
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 1.05rem;
+    }
+
+    .schedule-name {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .schedule-time {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 800;
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+
+    /* Next Activity Highlight */
+    .next-activity-card {
+      background: linear-gradient(135deg, #FFFBF2 0%, #FFF3D6 100%);
+      border: 2px solid var(--gold);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-today { background: #166534; color: #FFFFFF; }
+    .badge-tomorrow { background: var(--gold); color: #122440; }
+    .badge-soon { background: var(--navy); color: #FFFFFF; }
+
+    .next-act-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      margin: 0.45rem 0 0.3rem;
+    }
+
+    .next-act-meta {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 0.35rem;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-top: 0.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .quick-actions {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .quick-btn {
+      background: var(--surface);
+      border: 2px solid var(--navy);
+      color: var(--navy);
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-weight: 800;
+      font-size: 1rem;
+      transition: all 0.2s;
+      box-shadow: var(--shadow);
+    }
+
+    .quick-btn:hover {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .quick-btn .q-icon {
+      font-size: 1.6rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.1rem;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--navy-dark); }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #122440;
+    }
+    .btn-gold:hover { background: #B87B22; color: #FFFFFF; }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--navy);
+      border-color: var(--navy);
+    }
+    .btn-outline:hover { background: #EEF2F7; }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #FCA5A5;
+    }
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      padding: 0.42rem 0.78rem;
+      font-size: 0.84rem;
+      border-radius: 9px;
+    }
+
+    /* Calendar */
+    .cal-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .cal-month-label {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: capitalize;
+      text-align: center;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.35rem;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--navy);
+      padding: 0.4rem 0;
+      background: #EEF2F7;
+      border-radius: 8px;
+    }
+
+    .cal-day {
+      min-height: 54px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 0.35rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      cursor: pointer;
+      position: relative;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day.today {
+      border-color: var(--navy);
+      background: #E8F0FE;
+    }
+
+    .cal-day.has-event {
+      background: #FFF6E0;
+      border-color: var(--gold);
+    }
+
+    .cal-day.selected {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy-dark);
+    }
+
+    .cal-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold-dark);
+      margin-top: 4px;
+    }
+
+    .cal-day.selected .cal-dot {
+      background: #F6EAD4;
+    }
+
+    /* Lists */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .event-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-left: 6px solid var(--navy);
+      border-radius: 14px;
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .event-date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .event-date-pill {
+      background: var(--gold-light);
+      color: var(--navy-dark);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 8px;
+    }
+
+    .event-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .event-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.4rem;
+    }
+
+    /* Devotionals */
+    .devo-card {
+      border-top: 5px solid var(--gold);
+    }
+
+    .devo-verse {
+      background: #F8F4EC;
+      border-left: 4px solid var(--gold);
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-style: italic;
+      color: var(--navy-dark);
+      font-weight: 600;
+      margin: 0.75rem 0;
+    }
+
+    .devo-ref {
+      display: block;
+      font-style: normal;
+      font-weight: 800;
+      color: var(--gold-dark);
+      margin-top: 0.35rem;
+    }
+
+    .devo-prayer {
+      background: #F0F5FA;
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      margin-top: 0.75rem;
+      color: var(--navy-dark);
+    }
+
+    /* Assignments */
+    .assign-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+      margin-top: 0.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .assign-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .assign-role-box {
+      background: #F7F9FC;
+      border: 1.5px solid #DCE4F0;
+      border-radius: 12px;
+      padding: 0.75rem;
+    }
+
+    .assign-role-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+      margin-bottom: 0.2rem;
+    }
+
+    .assign-person {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 36, 64, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #FFFFFF;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.4rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 0.65rem;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .close-btn {
+      background: #EEF2F7;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--navy);
+    }
+
+    .form-group {
+      margin-bottom: 0.9rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.3rem;
+      font-size: 0.92rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #FFFFFF;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--navy);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 1.1rem;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 1.6rem 1rem;
+      color: var(--text-muted);
+      background: #F8F6F1;
+      border-radius: 12px;
+      border: 1.5px dashed var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 95px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy-dark);
+      color: #FFFFFF;
+      padding: 0.75rem 1.25rem;
+      border-radius: 999px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      z-index: 300;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- SVG Logo Template Definition -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="flameGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="#B85D19" />
+        <stop offset="50%" stop-color="#E09F3E" />
+        <stop offset="100%" stop-color="#FFE082" />
+      </linearGradient>
+      <linearGradient id="flameInner" x1="0%" y1="100%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="#E09F3E" />
+        <stop offset="100%" stop-color="#FFF5CC" />
+      </linearGradient>
+      <symbol id="mefs-logo-svg" viewBox="0 0 120 120">
+        <!-- Outer Flame -->
+        <path d="M60 10 C46 28 30 44 30 66 C30 82 43 92 60 92 C77 92 90 82 90 66 C90 44 74 28 60 10 Z" fill="url(#flameGrad)" />
+        <!-- Inner Flame -->
+        <path d="M60 25 C50 39 40 50 40 66 C40 77 49 85 60 85 C71 85 80 77 80 66 C80 50 70 39 60 25 Z" fill="url(#flameInner)" opacity="0.85" />
+        <!-- White Dove -->
+        <path d="M60 56 C52 46 39 42 35 45 C40 52 46 58 54 62 C47 64 43 68 41 72 C48 72 54 70 59 67 C64 71 71 72 78 70 C74 66 71 63 66 61 C74 57 81 51 86 43 C80 42 68 47 60 56 Z" fill="#FFFFFF" />
+        <circle cx="62" cy="54" r="3.2" fill="#FFFFFF" />
+        <!-- Open Bible -->
+        <path d="M22 92 Q41 84 60 93 Q79 84 98 92 L95 106 Q78 99 60 107 Q42 99 25 106 Z" fill="#FFFFFF" stroke="#1B365D" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M60 93 L60 107" stroke="#C88A2E" stroke-width="2.5" />
+        <path d="M20 96 L24 109 Q42 102 60 110 Q78 102 96 109 L100 96" fill="none" stroke="#C88A2E" stroke-width="2.5" stroke-linecap="round" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchTab('inicio')" role="button" tabindex="0" aria-label="Ir al inicio de MEFS">
+        <div class="brand-logo">
+          <svg width="38" height="38" aria-hidden="true"><use href="#mefs-logo-svg"></use></svg>
+        </div>
+        <div class="brand-text">
+          <h1>MEFS</h1>
+          <span>Ministerio Evangelístico Fuego Santo</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <button class="ctrl-btn" onclick="changeFontSize(-0.1)" title="Reducir tamaño de letra" aria-label="Reducir tamaño de letra">A-</button>
+        <button class="ctrl-btn" onclick="changeFontSize(0.1)" title="Aumentar tamaño de letra" aria-label="Aumentar tamaño de letra">A+</button>
+        <button id="adminToggleBtn" class="ctrl-btn" onclick="handleAdminButton()" title="Acceso Administrador">
+          🔒 Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Desktop Navigation -->
+  <nav class="desktop-nav" aria-label="Menú principal">
+    <div class="desktop-nav-inner">
+      <button class="nav-btn active" data-tab="inicio" onclick="switchTab('inicio')">🏠 Inicio</button>
+      <button class="nav-btn" data-tab="calendario" onclick="switchTab('calendario')">📅 Calendario</button>
+      <button class="nav-btn" data-tab="devocionales" onclick="switchTab('devocionales')">📖 Devocionales</button>
+      <button class="nav-btn" data-tab="asignaciones" onclick="switchTab('asignaciones')">🎤 Asignaciones</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div id="adminBanner" class="admin-banner" style="display:none;">
+      <span>🔓 Modo Administrador activo — Puedes editar horarios, calendario, devocionales y asignaciones.</span>
+      <button class="btn btn-sm btn-outline" onclick="logoutAdmin()">Salir de Admin</button>
+    </div>
+
+    <!-- SECCIÓN 1: INICIO -->
+    <section id="sec-inicio" class="section active">
+      <div class="card hero">
+        <div class="hero-logo-wrap">
+          <svg width="84" height="84" aria-hidden="true"><use href="#mefs-logo-svg"></use></svg>
+        </div>
+        <div class="hero-siglas">MEFS</div>
+        <h2>Ministerio Evangelístico Fuego Santo</h2>
+        <p>Bienvenidos hermanos. Aquí encontrarás las actividades del mes, devocionales diarios bíblicos y las asignaciones de cada culto.</p>
+      </div>
+
+      <!-- Actividad Más Próxima -->
+      <div class="card next-activity-card">
+        <div class="card-header">
+          <h3 class="card-title">⏰ Actividad Más Próxima</h3>
+          <span id="nextActBadge" class="badge badge-soon">Próximamente</span>
+        </div>
+        <div id="nextActivityContent"></div>
+      </div>
+
+      <!-- Pastores y Horarios -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🙏 Nuestros Pastores</h3>
+          </div>
+          <div class="pastor-list">
+            <div class="pastor-item">
+              <div class="pastor-role">Pastor</div>
+              <div class="pastor-name">Pastor Marco Martínez</div>
+            </div>
+            <div class="pastor-item">
+              <div class="pastor-role">Pastora</div>
+              <div class="pastor-name">Pastora Marianela Sandoval</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">⛪ Días y Horarios de Culto</h3>
+            <button id="editScheduleBtn" class="btn btn-sm btn-gold" style="display:none;" onclick="openScheduleModal()">
+              ✏️ Modificar Días y Horarios de Culto
+            </button>
+          </div>
+          <div id="homeScheduleList" class="schedule-list"></div>
+        </div>
+      </div>
+
+      <!-- Palabra del Día -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">✨ Palabra del Día</h3>
+          <button class="btn btn-sm btn-outline" onclick="switchTab('devocionales')">Ver todos los devocionales</button>
+        </div>
+        <div id="homeDevoContent"></div>
+      </div>
+
+      <!-- Accesos Rápidos -->
+      <div class="quick-actions">
+        <button class="quick-btn" onclick="switchTab('calendario')">
+          <span class="q-icon">📅</span>
+          <span>Ver Calendario del Mes</span>
+        </button>
+        <button class="quick-btn" onclick="switchTab('devocionales')">
+          <span class="q-icon">📖</span>
+          <span>Leer Devocional Diario</span>
+        </button>
+        <button class="quick-btn" onclick="switchTab('asignaciones')">
+          <span class="q-icon">🎤</span>
+          <span>Asignaciones de Culto</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: CALENDARIO -->
+    <section id="sec-calendario" class="section">
+      <div class="card-header">
+        <div>
+          <h2 class="section-title">📅 Calendario de la Iglesia</h2>
+          <p class="section-subtitle">Toca un día marcado para ver sus actividades o revisa la lista completa del mes.</p>
+        </div>
+        <button id="addEventBtn" class="btn btn-gold" style="display:none;" onclick="openEventModal()">
+          ➕ Agregar Actividad
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="cal-controls">
+          <button class="btn btn-outline btn-sm" onclick="changeMonth(-1)">◀ Anterior</button>
+          <div id="calMonthLabel" class="cal-month-label"></div>
+          <button class="btn btn-outline btn-sm" onclick="changeMonth(1)">Siguiente ▶</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div id="selectedDayFilterWrap" style="margin-top:0.9rem; display:none;">
+          <button class="btn btn-sm btn-outline" onclick="clearSelectedDay()">Mostrar todas las actividades del mes</button>
+        </div>
+      </div>
+
+      <h3 class="card-title" id="eventsListHeading" style="margin-bottom:0.8rem;">Actividades del Mes</h3>
+      <div id="eventsList" class="item-list"></div>
+    </section>
+
+    <!-- SECCIÓN 3: DEVOCIONALES -->
+    <section id="sec-devocionales" class="section">
+      <div class="card-header">
+        <div>
+          <h2 class="section-title">📖 Devocionales Diarios</h2>
+          <p class="section-subtitle">Reflexiones bíblicas breves y claras. Presiona "Escuchar devocional" para oír la lectura en voz alta.</p>
+        </div>
+        <button id="addDevoBtn" class="btn btn-gold" style="display:none;" onclick="openDevoModal()">
+          ➕ Nuevo Devocional
+        </button>
+      </div>
+      <div id="devosList" class="item-list"></div>
+    </section>
+
+    <!-- SECCIÓN 4: ASIGNACIONES -->
+    <section id="sec-asignaciones" class="section">
+      <div class="card-header">
+        <div>
+          <h2 class="section-title">🎤 Asignaciones de Culto</h2>
+          <p class="section-subtitle">Predicación, Coordinación y Ofrenda de cada culto. Solo el administrador puede agregar o modificar.</p>
+        </div>
+        <button id="addAssignBtn" class="btn btn-gold" style="display:none;" onclick="openAssignModal()">
+          ➕ Nueva Asignación
+        </button>
+      </div>
+      <div id="assignmentsList" class="item-list"></div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Menú inferior móvil">
+    <button class="mobile-nav-btn active" data-tab="inicio" onclick="switchTab('inicio')">
+      <span class="nav-icon">🏠</span>
+      <span>Inicio</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="calendario" onclick="switchTab('calendario')">
+      <span class="nav-icon">📅</span>
+      <span>Calendario</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="devocionales" onclick="switchTab('devocionales')">
+      <span class="nav-icon">📖</span>
+      <span>Devocionales</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="asignaciones" onclick="switchTab('asignaciones')">
+      <span class="nav-icon">🎤</span>
+      <span>Asignaciones</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: Admin Login -->
+  <div id="modalAdmin" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">🔒 Acceso Administrador</h3>
+        <button class="close-btn" onclick="closeModal('modalAdmin')">×</button>
+      </div>
+      <form onsubmit="submitAdminLogin(event)">
+        <div class="form-group">
+          <label for="adminPinInput">Ingresa la clave de administrador:</label>
+          <input type="password" id="adminPinInput" class="form-control" placeholder="Clave (por defecto: 1234)" required />
+        </div>
+        <p style="font-size:0.85rem; color:var(--text-muted);">Clave inicial de prueba: <strong>1234</strong></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalAdmin')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Ingresar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Horarios de Culto -->
+  <div id="modalSchedule" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">⛪ Modificar Días y Horarios de Culto</h3>
+        <button class="close-btn" onclick="closeModal('modalSchedule')">×</button>
+      </div>
+      <div id="scheduleEditorList" class="item-list" style="margin-bottom:1rem;"></div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="addScheduleRow()">➕ Agregar otro culto regular</button>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalSchedule')">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="saveSchedules()">Guardar Horarios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Evento / Actividad -->
+  <div id="modalEvent" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="eventModalTitle" class="modal-title">Agregar Actividad</h3>
+        <button class="close-btn" onclick="closeModal('modalEvent')">×</button>
+      </div>
+      <form onsubmit="saveEvent(event)">
+        <input type="hidden" id="eventId" />
+        <div class="form-group">
+          <label for="eventTitle">Título de la actividad</label>
+          <input type="text" id="eventTitle" class="form-control" placeholder="Ej: Culto de Oración / Santa Cena" required />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="eventDate">Fecha</label>
+            <input type="date" id="eventDate" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="eventTime">Hora</label>
+            <input type="time" id="eventTime" class="form-control" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="eventDesc">Descripción / Detalles</label>
+          <textarea id="eventDesc" class="form-control" rows="3" placeholder="Información clara para los hermanos..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalEvent')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Actividad</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Devocional -->
+  <div id="modalDevo" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="devoModalTitle" class="modal-title">Nuevo Devocional</h3>
+        <button class="close-btn" onclick="closeModal('modalDevo')">×</button>
+      </div>
+      <form onsubmit="saveDevo(event)">
+        <input type="hidden" id="devoId" />
+        <div class="form-group">
+          <label for="devoTitle">Título</label>
+          <input type="text" id="devoTitle" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label for="devoRef">Cita Bíblica</label>
+          <input type="text" id="devoRef" class="form-control" placeholder="Ej: Salmos 23:1-3" required />
+        </div>
+        <div class="form-group">
+          <label for="devoVerse">Versículo</label>
+          <textarea id="devoVerse" class="form-control" rows="2" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="devoBody">Reflexión</label>
+          <textarea id="devoBody" class="form-control" rows="4" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="devoPrayer">Oración breve</label>
+          <textarea id="devoPrayer" class="form-control" rows="2" required></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalDevo')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Devocional</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Asignación -->
+  <div id="modalAssign" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="assignModalTitle" class="modal-title">Nueva Asignación</h3>
+        <button class="close-btn" onclick="closeModal('modalAssign')">×</button>
+      </div>
+      <form onsubmit="saveAssign(event)">
+        <input type="hidden" id="assignId" />
+        <div class="form-group">
+          <label for="assignCulto">Culto</label>
+          <input type="text" id="assignCulto" class="form-control" placeholder="Ej: Culto de Jueves / Culto Dominical" required />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="assignDate">Fecha</label>
+            <input type="date" id="assignDate" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="assignTime">Hora</label>
+            <input type="time" id="assignTime" class="form-control" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="assignPredicacion">Predicación</label>
+          <input type="text" id="assignPredicacion" class="form-control" placeholder="Nombre del predicador/a" required />
+        </div>
+        <div class="form-group">
+          <label for="assignCoordinacion">Coordinación</label>
+          <input type="text" id="assignCoordinacion" class="form-control" placeholder="Nombre del coordinador/a" required />
+        </div>
+        <div class="form-group">
+          <label for="assignOfrenda">Ofrenda</label>
+          <input type="text" id="assignOfrenda" class="form-control" placeholder="Nombre del encargado/a de ofrenda" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalAssign')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Asignación</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =====================================================
+    // CONFIGURACIÓN Y DATOS INICIALES
+    // =====================================================
+    const ADMIN_PIN = "1234"; // Cambia esta clave si deseas otra contraseña
+    const STORAGE_KEY = "mefs_church_app_v2";
+    const DAYS_ES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+    const MONTHS_ES = [
+      "enero", "febrero", "marzo", "abril", "mayo", "junio",
+      "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+    ];
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function toDateStr(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+
+    function getUpcomingDayDate(targetDay, offsetWeeks = 0) {
+      const now = new Date();
+      const diff = (targetDay - now.getDay() + 7) % 7;
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff + offsetWeeks * 7);
+      return toDateStr(d);
+    }
+
+    function getDefaultData() {
+      const thu1 = getUpcomingDayDate(4, 0);
+      const sun1 = getUpcomingDayDate(0, 0);
+      const thu2 = getUpcomingDayDate(4, 1);
+      const sun2 = getUpcomingDayDate(0, 1);
+
+      return {
+        schedules: [
+          { id: "sch-1", name: "Culto de Oración y Palabra", dayOfWeek: 4, time: "20:00" },
+          { id: "sch-2", name: "Culto General Dominical", dayOfWeek: 0, time: "19:00" }
+        ],
+        events: [
+          { id: "ev-1", title: "Culto de Oración y Palabra", date: thu1, time: "20:00", desc: "Tiempo de oración congregacional y enseñanza bíblica." },
+          { id: "ev-2", title: "Culto General Dominical", date: sun1, time: "19:00", desc: "Reunión principal de adoración, alabanza y predicación de la Palabra." },
+          { id: "ev-3", title: "Culto de Oración y Palabra", date: thu2, time: "20:00", desc: "Estudio bíblico y clamor por las familias de la iglesia." },
+          { id: "ev-4", title: "Culto General Dominical", date: sun2, time: "19:00", desc: "Celebración dominical junto a toda la congregación." }
+        ],
+        devotionals: [
+          {
+            id: "dev-1",
+            title: "El Señor es nuestro Pastor",
+            ref: "Salmos 23:1-2",
+            verse: "Jehová es mi pastor; nada me faltará. En lugares de delicados pastos me hará descansar; junto a aguas de reposo me pastoreará.",
+            body: "Cuando caminamos de la mano de Dios, no tenemos que vivir con temor al mañana. Él conoce nuestras necesidades, cuida de nuestra salud y renueva nuestras fuerzas cada día.",
+            prayer: "Señor, gracias porque eres mi Pastor fiel. Guíame hoy con tu paz y cuida a mi familia. Amén."
+          },
+          {
+            id: "dev-2",
+            title: "Fuerzas renovadas en Dios",
+            ref: "Isaías 40:31",
+            verse: "Pero los que esperan a Jehová tendrán nuevas fuerzas; levantarán alas como las águilas; correrán, y no se cansarán; caminarán, y no se fatigarán.",
+            body: "Aunque el cuerpo se canse o las pruebas parezcan largas, esperar en el Señor trae un descanso profundo al alma. Dios promete sostenernos con su poder.",
+            prayer: "Padre celestial, renueva mis fuerzas hoy y ayúdame a confiar en tu tiempo perfecto. Amén."
+          },
+          {
+            id: "dev-3",
+            title: "La paz que sobrepasa todo entendimiento",
+            ref: "Filipenses 4:6-7",
+            verse: "Por nada estéis afanosos, sino sean conocidas vuestras peticiones delante de Dios en toda oración y ruego, con acción de gracias.",
+            body: "En lugar de cargar solos con la preocupación, podemos entregar cada inquietud en oración. Cuando agradecemos a Dios de antemano, su paz guarda nuestro corazón.",
+            prayer: "Señor Jesús, pongo en tus manos mis preocupaciones y recibo tu paz en mi corazón. Amén."
+          },
+          {
+            id: "dev-4",
+            title: "Lámpara es a mis pies tu Palabra",
+            ref: "Salmos 119:105",
+            verse: "Lámpara es a mis pies tu palabra, y lumbrera a mi camino.",
+            body: "Leer cada día una porción de la Biblia ilumina nuestras decisiones y nos recuerda las promesas fieles de Dios para nuestra vida y hogar.",
+            prayer: "Señor, háblame a través de tu Palabra y enséñame a caminar en tu verdad cada día. Amén."
+          },
+          {
+            id: "dev-5",
+            title: "Dios es nuestro amparo y fortaleza",
+            ref: "Salmos 46:1",
+            verse: "Dios es nuestro amparo y fortaleza, nuestro pronto auxilio en las tribulaciones.",
+            body: "Nunca estamos solos en medio de la dificultad. El Señor está cerca para escucharnos, consolarnos y levantarnos con su mano poderosa.",
+            prayer: "Gracias, Señor, por ser mi refugio seguro. Confío en que tú peleas por mí. Amén."
+          },
+          {
+            id: "dev-6",
+            title: "Todo lo puedo en Cristo",
+            ref: "Filipenses 4:13",
+            verse: "Todo lo puedo en Cristo que me fortalece.",
+            body: "Nuestra capacidad no depende de nuestras propias fuerzas, sino de la gracia de Cristo que habita en nosotros y nos capacita para cada jornada.",
+            prayer: "Cristo amado, fortaléceme hoy para servirte con alegría y amor a mis hermanos. Amén."
+          },
+          {
+            id: "dev-7",
+            title: "Fiel es el que prometió",
+            ref: "Lamentaciones 3:22-23",
+            verse: "Por la misericordia de Jehová no hemos sido consumidos, porque nunca decayeron sus misericordias. Nuevas son cada mañana; grande es tu fidelidad.",
+            body: "Cada amanecer es una muestra del amor fiel de Dios. No importa cómo haya sido el día de ayer, hoy recibimos misericordia nueva de parte del Señor.",
+            prayer: "Señor, gracias por un nuevo día de vida y por tu misericordia que nunca falla. Amén."
+          }
+        ],
+        assignments: [
+          { id: "asg-1", culto: "Culto de Jueves", date: thu1, time: "20:00", predicacion: "Pastor Marco Martínez", coordinacion: "Pastora Marianela Sandoval", ofrenda: "Hno. Carlos Muñoz" },
+          { id: "asg-2", culto: "Culto Dominical", date: sun1, time: "19:00", predicacion: "Pastora Marianela Sandoval", coordinacion: "Pastor Marco Martínez", ofrenda: "Hna. Rosa Herrera" }
+        ]
+      };
+    }
+
+    let appData = loadData();
+    let isAdmin = false;
+    let currentCalDate = new Date();
+    let selectedCalDay = null;
+    let speakingId = null;
+    let tempSchedules = [];
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.schedules && parsed.events && parsed.devotionals && parsed.assignments) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      const def = getDefaultData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+      return def;
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    // =====================================================
+    // UTILIDADES Y ACCESIBILIDAD
+    // =====================================================
+    function initFontScale() {
+      const saved = parseFloat(localStorage.getItem("mefs_font_scale") || "1");
+      document.documentElement.style.setProperty("--font-scale", saved);
+    }
+
+    function changeFontSize(delta) {
+      const current = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--font-scale")) || 1;
+      const next = Math.min(1.4, Math.max(0.85, Math.round((current + delta) * 10) / 10));
+      document.documentElement.style.setProperty("--font-scale", next);
+      localStorage.setItem("mefs_font_scale", next);
+      showToast(`Tamaño de letra: ${Math.round(next * 100)}%`);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    function formatDateLong(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${DAYS_ES[dt.getDay()]} ${d} de ${MONTHS_ES[m - 1]} de ${y}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =====================================================
+    // NAVEGACIÓN
+    // =====================================================
+    function switchTab(tabName) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById(`sec-${tabName}`).classList.add("active");
+
+      document.querySelectorAll(".nav-btn, .mobile-nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =====================================================
+    // MODO ADMINISTRADOR
+    // =====================================================
+    function handleAdminButton() {
+      if (isAdmin) {
+        logoutAdmin();
+      } else {
+        document.getElementById("adminPinInput").value = "";
+        openModal("modalAdmin");
+        setTimeout(() => document.getElementById("adminPinInput").focus(), 100);
+      }
+    }
+
+    function submitAdminLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin === ADMIN_PIN) {
+        isAdmin = true;
+        closeModal("modalAdmin");
+        updateAdminUI();
+        showToast("Modo Administrador activado");
+      } else {
+        showToast("Clave incorrecta. Intenta nuevamente.");
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      updateAdminUI();
+      showToast("Modo Administrador cerrado");
+    }
+
+    function updateAdminUI() {
+      const btn = document.getElementById("adminToggleBtn");
+      btn.textContent = isAdmin ? "🔓 Salir Admin" : "🔒 Admin";
+      btn.classList.toggle("admin-active", isAdmin);
+
+      document.getElementById("adminBanner").style.display = isAdmin ? "flex" : "none";
+      document.getElementById("editScheduleBtn").style.display = isAdmin ? "inline-flex" : "none";
+      document.getElementById("addEventBtn").style.display = isAdmin ? "inline-flex" : "none";
+      document.getElementById("addDevoBtn").style.display = isAdmin ? "inline-flex" : "none";
+      document.getElementById("addAssignBtn").style.display = isAdmin ? "inline-flex" : "none";
+
+      renderAll();
+    }
+
+    // =====================================================
+    // CÁLCULO DE ACTIVIDAD MÁS PRÓXIMA (TIEMPO REAL)
+    // =====================================================
+    function computeNextActivity() {
+      const now = new Date();
+      const candidates = [];
+
+      // 1. Actividades específicas del calendario
+      appData.events.forEach(ev => {
+        if (!ev.date || !ev.time) return;
+        const [y, m, d] = ev.date.split("-").map(Number);
+        const [hh, mm] = ev.time.split(":").map(Number);
+        const dt = new Date(y, m - 1, d, hh, mm, 0);
+        if (dt >= now) {
+          candidates.push({
+            title: ev.title,
+            dateStr: ev.date,
+            time: ev.time,
+            desc: ev.desc || "Actividad programada en el calendario de la iglesia.",
+            timestamp: dt.getTime()
+          });
+        }
+      });
+
+      // 2. Horarios regulares de culto configurados
+      appData.schedules.forEach(sch => {
+        const [hh, mm] = (sch.time || "19:00").split(":").map(Number);
+        const targetDay = Number(sch.dayOfWeek);
+        let diff = (targetDay - now.getDay() + 7) % 7;
+        let dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff, hh, mm, 0);
+        if (dt < now) {
+          dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff + 7, hh, mm, 0);
+        }
+        candidates.push({
+          title: sch.name,
+          dateStr: toDateStr(dt),
+          time: sch.time,
+          desc: "Culto regular de nuestra iglesia MEFS.",
+          timestamp: dt.getTime()
+        });
+      });
+
+      if (candidates.length === 0) return null;
+      candidates.sort((a, b) => a.timestamp - b.timestamp);
+      return candidates[0];
+    }
+
+    function renderHome() {
+      // Horarios de culto
+      const schContainer = document.getElementById("homeScheduleList");
+      if (appData.schedules.length === 0) {
+        schContainer.innerHTML = `<div class="empty-state">No hay horarios de culto configurados.</div>`;
+      } else {
+        schContainer.innerHTML = appData.schedules.map(s => `
+          <div class="schedule-item">
+            <div>
+              <div class="schedule-day">${DAYS_ES[Number(s.dayOfWeek)]}</div>
+              <div class="schedule-name">${escapeHtml(s.name)}</div>
+            </div>
+            <div class="schedule-time">${escapeHtml(s.time)} hrs</div>
+          </div>
+        `).join("");
+      }
+
+      // Actividad más próxima
+      const next = computeNextActivity();
+      const nextBox = document.getElementById("nextActivityContent");
+      const badge = document.getElementById("nextActBadge");
+
+      if (!next) {
+        badge.className = "badge badge-soon";
+        badge.textContent = "Sin actividades";
+        nextBox.innerHTML = `<p>No hay actividades próximas registradas.</p>`;
+      } else {
+        const today = new Date();
+        const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const [y, m, d] = next.dateStr.split("-").map(Number);
+        const startOfTarget = new Date(y, m - 1, d);
+        const diffDays = Math.round((startOfTarget - startOfToday) / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 0) {
+          badge.className = "badge badge-today";
+          badge.textContent = "¡Es Hoy!";
+        } else if (diffDays === 1) {
+          badge.className = "badge badge-tomorrow";
+          badge.textContent = "Mañana";
+        } else {
+          badge.className = "badge badge-soon";
+          badge.textContent = `En ${diffDays} días`;
+        }
+
+        nextBox.innerHTML = `
+          <div class="next-act-title">${escapeHtml(next.title)}</div>
+          <div class="next-act-meta">📅 ${formatDateLong(next.dateStr)} &nbsp;•&nbsp; 🕒 ${escapeHtml(next.time)} hrs</div>
+          <p class="event-desc">${escapeHtml(next.desc)}</p>
+        `;
+      }
+
+      // Palabra del día
+      const devoBox = document.getElementById("homeDevoContent");
+      if (appData.devotionals.length === 0) {
+        devoBox.innerHTML = `<p>No hay devocionales cargados todavía.</p>`;
+      } else {
+        const dayIndex = new Date().getDate() % appData.devotionals.length;
+        const d = appData.devotionals[dayIndex];
+        devoBox.innerHTML = `
+          <div class="event-title">${escapeHtml(d.title)}</div>
+          <div class="devo-verse">
+            “${escapeHtml(d.verse)}”
+            <span class="devo-ref">— ${escapeHtml(d.ref)}</span>
+          </div>
+          <p>${escapeHtml(d.body)}</p>
+        `;
+      }
+    }
+
+    // =====================================================
+    // EDITOR DE HORARIOS DE CULTO (ADMIN)
+    // =====================================================
+    function openScheduleModal() {
+      tempSchedules = appData.schedules.map(s => ({ ...s }));
+      renderScheduleEditor();
+      openModal("modalSchedule");
+    }
+
+    function renderScheduleEditor() {
+      const container = document.getElementById("scheduleEditorList");
+      if (tempSchedules.length === 0) {
+        container.innerHTML = `<div class="empty-state">Agrega al menos un culto regular.</div>`;
+        return;
+      }
+      container.innerHTML = tempSchedules.map((s, idx) => `
+        <div class="card" style="margin-bottom:0.5rem; padding:0.9rem;">
+          <div class="form-group">
+            <label>Nombre del culto</label>
+            <input type="text" class="form-control" value="${escapeHtml(s.name)}" oninput="tempSchedules[${idx}].name = this.value" />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Día de la semana</label>
+              <select class="form-control" onchange="tempSchedules[${idx}].dayOfWeek = Number(this.value)">
+                ${DAYS_ES.map((dayName, dIdx) => `<option value="${dIdx}" ${Number(s.dayOfWeek) === dIdx ? "selected" : ""}>${dayName}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Hora</label>
+              <input type="time" class="form-control" value="${escapeHtml(s.time)}" oninput="tempSchedules[${idx}].time = this.value" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm btn-danger" onclick="removeScheduleRow(${idx})">🗑️ Eliminar culto</button>
+        </div>
+      `).join("");
+    }
+
+    function addScheduleRow() {
+      tempSchedules.push({ id: "sch-" + Date.now(), name: "Culto de Iglesia", dayOfWeek: 4, time: "20:00" });
+      renderScheduleEditor();
+    }
+
+    function removeScheduleRow(idx) {
+      tempSchedules.splice(idx, 1);
+      renderScheduleEditor();
+    }
+
+    function saveSchedules() {
+      appData.schedules = tempSchedules
+        .filter(s => s.name.trim() !== "")
+        .map(s => ({ ...s, name: s.name.trim() }));
+      saveData();
+      closeModal("modalSchedule");
+      renderAll();
+      showToast("Horarios de culto actualizados");
+    }
+
+    // =====================================================
+    // CALENDARIO Y ACTIVIDADES
+    // =====================================================
+    function changeMonth(delta) {
+      currentCalDate = new Date(currentCalDate.getFullYear(), currentCalDate.getMonth() + delta, 1);
+      selectedCalDay = null;
+      renderCalendar();
+    }
+
+    function clearSelectedDay() {
+      selectedCalDay = null;
+      renderCalendar();
+    }
+
+    function selectCalendarDay(dateStr) {
+      selectedCalDay = (selectedCalDay === dateStr) ? null : dateStr;
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = currentCalDate.getFullYear();
+      const month = currentCalDate.getMonth();
+      document.getElementById("calMonthLabel").textContent = `${MONTHS_ES[month]} ${year}`;
+
+      const grid = document.getElementById("calGrid");
+      const headers = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+      let html = headers.map(h => `<div class="cal-weekday">${h}</div>`).join("");
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayStr = toDateStr(new Date());
+
+      const monthPrefix = `${year}-${pad(month + 1)}-`;
+      const eventDates = new Set(appData.events.filter(e => e.date.startsWith(monthPrefix)).map(e => e.date));
+
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="cal-day empty"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${pad(month + 1)}-${pad(d)}`;
+        const classes = ["cal-day"];
+        if (dateStr === todayStr) classes.push("today");
+        if (eventDates.has(dateStr)) classes.push("has-event");
+        if (selectedCalDay === dateStr) classes.push("selected");
+
+        html += `
+          <button type="button" class="${classes.join(" ")}" onclick="selectCalendarDay('${dateStr}')">
+            <span>${d}</span>
+            ${eventDates.has(dateStr) ? '<span class="cal-dot" aria-hidden="true"></span>' : ""}
+          </button>
+        `;
+      }
+      grid.innerHTML = html;
+
+      // Lista de eventos
+      const filterWrap = document.getElementById("selectedDayFilterWrap");
+      const heading = document.getElementById("eventsListHeading");
+      let filtered = appData.events.filter(e => e.date.startsWith(monthPrefix));
+
+      if (selectedCalDay) {
+        filterWrap.style.display = "block";
+        heading.textContent = `Actividades del ${formatDateLong(selectedCalDay)}`;
+        filtered = appData.events.filter(e => e.date === selectedCalDay);
+      } else {
+        filterWrap.style.display = "none";
+        heading.textContent = `Actividades de ${MONTHS_ES[month]} ${year}`;
+      }
+
+      filtered.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+      const list = document.getElementById("eventsList");
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-state">No hay actividades registradas para esta fecha.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(ev => `
+        <div class="event-card">
+          <div class="event-date-row">
+            <span class="event-date-pill">📅 ${formatDateLong(ev.date)} — 🕒 ${escapeHtml(ev.time)} hrs</span>
+          </div>
+          <div class="event-title">${escapeHtml(ev.title)}</div>
+          ${ev.desc ? `<div class="event-desc">${escapeHtml(ev.desc)}</div>` : ""}
+          ${isAdmin ? `
+            <div class="admin-actions">
+              <button class="btn btn-sm btn-outline" onclick="openEventModal('${ev.id}')">✏️ Editar</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteEvent('${ev.id}')">🗑️ Eliminar</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    function openEventModal(id = null) {
+      document.getElementById("eventId").value = id || "";
+      if (id) {
+        const ev = appData.events.find(e => e.id === id);
+        if (!ev) return;
+        document.getElementById("eventModalTitle").textContent = "Editar Actividad";
+        document.getElementById("eventTitle").value = ev.title;
+        document.getElementById("eventDate").value = ev.date;
+        document.getElementById("eventTime").value = ev.time;
+        document.getElementById("eventDesc").value = ev.desc || "";
+      } else {
+        document.getElementById("eventModalTitle").textContent = "Agregar Actividad";
+        document.getElementById("eventTitle").value = "";
+        document.getElementById("eventDate").value = selectedCalDay || toDateStr(new Date());
+        document.getElementById("eventTime").value = "19:00";
+        document.getElementById("eventDesc").value = "";
+      }
+      openModal("modalEvent");
+    }
+
+    function saveEvent(e) {
+      e.preventDefault();
+      const id = document.getElementById("eventId").value;
+      const obj = {
+        id: id || "ev-" + Date.now(),
+        title: document.getElementById("eventTitle").value.trim(),
+        date: document.getElementById("eventDate").value,
+        time: document.getElementById("eventTime").value,
+        desc: document.getElementById("eventDesc").value.trim()
+      };
+      if (id) {
+        const idx = appData.events.findIndex(x => x.id === id);
+        if (idx !== -1) appData.events[idx] = obj;
+      } else {
+        appData.events.push(obj);
+      }
+      saveData();
+      closeModal("modalEvent");
+      renderAll();
+      showToast("Actividad guardada");
+    }
+
+    function deleteEvent(id) {
+      if (!confirm("¿Deseas eliminar esta actividad del calendario?")) return;
+      appData.events = appData.events.filter(x => x.id !== id);
+      saveData();
+      renderAll();
+      showToast("Actividad eliminada");
+    }
+
+    // =====================================================
+    // DEVOCIONALES + LECTURA EN VOZ ALTA
+    // =====================================================
+    function speakDevo(id) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Tu navegador no soporta lectura en voz alta.");
+        return;
+      }
+      if (speakingId === id) {
+        window.speechSynthesis.cancel();
+        speakingId = null;
+        renderDevotionals();
+        return;
+      }
+      const d = appData.devotionals.find(x => x.id === id);
+      if (!d) return;
+
+      window.speechSynthesis.cancel();
+      const text = `${d.title}. Lectura bíblica en ${d.ref}. ${d.verse}. Reflexión: ${d.body}. Oración: ${d.prayer}`;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "es-ES";
+      utter.rate = 0.92;
+      utter.onend = () => { speakingId = null; renderDevotionals(); };
+      utter.onerror = () => { speakingId = null; renderDevotionals(); };
+      speakingId = id;
+      renderDevotionals();
+      window.speechSynthesis.speak(utter);
+    }
+
+    function renderDevotionals() {
+      const container = document.getElementById("devosList");
+      if (appData.devotionals.length === 0) {
+        container.innerHTML = `<div class="empty-state">No hay devocionales registrados aún.</div>`;
+        return;
+      }
+
+      container.innerHTML = appData.devotionals.map(d => {
+        const isPlaying = speakingId === d.id;
+        return `
+          <article class="card devo-card">
+            <div class="card-header">
+              <h3 class="card-title">📖 ${escapeHtml(d.title)}</h3>
+              <button class="btn btn-sm ${isPlaying ? "btn-gold" : "btn-primary"}" onclick="speakDevo('${d.id}')">
+                ${isPlaying ? "⏹️ Detener lectura" : "🔊 Escuchar devocional"}
+              </button>
+            </div>
+            <div class="devo-verse">
+              “${escapeHtml(d.verse)}”
+              <span class="devo-ref">— ${escapeHtml(d.ref)}</span>
+            </div>
+            <p>${escapeHtml(d.body)}</p>
+            <div class="devo-prayer">
+              <strong>🙏 Oración:</strong> ${escapeHtml(d.prayer)}
+            </div>
+            ${isAdmin ? `
+              <div class="admin-actions" style="margin-top:0.85rem;">
+                <button class="btn btn-sm btn-outline" onclick="openDevoModal('${d.id}')">✏️ Editar</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteDevo('${d.id}')">🗑️ Eliminar</button>
+              </div>
+            ` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openDevoModal(id = null) {
+      document.getElementById("devoId").value = id || "";
+      if (id) {
+        const d = appData.devotionals.find(x => x.id === id);
+        if (!d) return;
+        document.getElementById("devoModalTitle").textContent = "Editar Devocional";
+        document.getElementById("devoTitle").value = d.title;
+        document.getElementById("devoRef").value = d.ref;
+        document.getElementById("devoVerse").value = d.verse;
+        document.getElementById("devoBody").value = d.body;
+        document.getElementById("devoPrayer").value = d.prayer;
+      } else {
+        document.getElementById("devoModalTitle").textContent = "Nuevo Devocional";
+        document.getElementById("devoTitle").value = "";
+        document.getElementById("devoRef").value = "";
+        document.getElementById("devoVerse").value = "";
+        document.getElementById("devoBody").value = "";
+        document.getElementById("devoPrayer").value = "";
+      }
+      openModal("modalDevo");
+    }
+
+    function saveDevo(e) {
+      e.preventDefault();
+      const id = document.getElementById("devoId").value;
+      const obj = {
+        id: id || "dev-" + Date.now(),
+        title: document.getElementById("devoTitle").value.trim(),
+        ref: document.getElementById("devoRef").value.trim(),
+        verse: document.getElementById("devoVerse").value.trim(),
+        body: document.getElementById("devoBody").value.trim(),
+        prayer: document.getElementById("devoPrayer").value.trim()
+      };
+      if (id) {
+        const idx = appData.devotionals.findIndex(x => x.id === id);
+        if (idx !== -1) appData.devotionals[idx] = obj;
+      } else {
+        appData.devotionals.unshift(obj);
+      }
+      saveData();
+      closeModal("modalDevo");
+      renderAll();
+      showToast("Devocional guardado");
+    }
+
+    function deleteDevo(id) {
+      if (!confirm("¿Deseas eliminar este devocional?")) return;
+      appData.devotionals = appData.devotionals.filter(x => x.id !== id);
+      saveData();
+      renderAll();
+      showToast("Devocional eliminado");
+    }
+
+    // =====================================================
+    // ASIGNACIONES DE CULTO (SOLO ADMIN EDITA)
+    // =====================================================
+    function renderAssignments() {
+      const container = document.getElementById("assignmentsList");
+      const sorted = [...appData.assignments].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+      if (sorted.length === 0) {
+        container.innerHTML = `<div class="empty-state">No hay asignaciones registradas aún.</div>`;
+        return;
+      }
+
+      container.innerHTML = sorted.map(a => `
+        <div class="card">
+          <div class="event-date-row" style="margin-bottom:0.4rem;">
+            <span class="event-date-pill">📅 ${formatDateLong(a.date)} — 🕒 ${escapeHtml(a.time)} hrs</span>
+          </div>
+          <div class="event-title">${escapeHtml(a.culto)}</div>
+          <div class="assign-grid">
+            <div class="assign-role-box">
+              <div class="assign-role-label">📖 Predicación</div>
+              <div class="assign-person">${escapeHtml(a.predicacion)}</div>
+            </div>
+            <div class="assign-role-box">
+              <div class="assign-role-label">🎤 Coordinación</div>
+              <div class="assign-person">${escapeHtml(a.coordinacion)}</div>
+            </div>
+            <div class="assign-role-box">
+              <div class="assign-role-label">🙏 Ofrenda</div>
+              <div class="assign-person">${escapeHtml(a.ofrenda)}</div>
+            </div>
+          </div>
+          ${isAdmin ? `
+            <div class="admin-actions" style="margin-top:0.85rem;">
+              <button class="btn btn-sm btn-outline" onclick="openAssignModal('${a.id}')">✏️ Editar</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteAssign('${a.id}')">🗑️ Eliminar</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    function openAssignModal(id = null) {
+      document.getElementById("assignId").value = id || "";
+      if (id) {
+        const a = appData.assignments.find(x => x.id === id);
+        if (!a) return;
+        document.getElementById("assignModalTitle").textContent = "Editar Asignación";
+        document.getElementById("assignCulto").value = a.culto;
+        document.getElementById("assignDate").value = a.date;
+        document.getElementById("assignTime").value = a.time;
+        document.getElementById("assignPredicacion").value = a.predicacion;
+        document.getElementById("assignCoordinacion").value = a.coordinacion;
+        document.getElementById("assignOfrenda").value = a.ofrenda;
+      } else {
+        document.getElementById("assignModalTitle").textContent = "Nueva Asignación";
+        document.getElementById("assignCulto").value = "Culto de Jueves";
+        document.getElementById("assignDate").value = toDateStr(new Date());
+        document.getElementById("assignTime").value = "20:00";
+        document.getElementById("assignPredicacion").value = "";
+        document.getElementById("assignCoordinacion").value = "";
+        document.getElementById("assignOfrenda").value = "";
+      }
+      openModal("modalAssign");
+    }
+
+    function saveAssign(e) {
+      e.preventDefault();
+      const id = document.getElementById("assignId").value;
+      const obj = {
+        id: id || "asg-" + Date.now(),
+        culto: document.getElementById("assignCulto").value.trim(),
+        date: document.getElementById("assignDate").value,
+        time: document.getElementById("assignTime").value,
+        predicacion: document.getElementById("assignPredicacion").value.trim(),
+        coordinacion: document.getElementById("assignCoordinacion").value.trim(),
+        ofrenda: document.getElementById("assignOfrenda").value.trim()
+      };
+      if (id) {
+        const idx = appData.assignments.findIndex(x => x.id === id);
+        if (idx !== -1) appData.assignments[idx] = obj;
+      } else {
+        appData.assignments.push(obj);
+      }
+      saveData();
+      closeModal("modalAssign");
+      renderAll();
+      showToast("Asignación guardada");
+    }
+
+    function deleteAssign(id) {
+      if (!confirm("¿Deseas eliminar esta asignación de culto?")) return;
+      appData.assignments = appData.assignments.filter(x => x.id !== id);
+      saveData();
+      renderAll();
+      showToast("Asignación eliminada");
+    }
+
+    // =====================================================
+    // MODALES E INICIALIZACIÓN
+    // =====================================================
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function renderAll() {
+      renderHome();
+      renderCalendar();
+      renderDevotionals();
+      renderAssignments();
+    }
+
+    initFontScale();
+    renderAll();
+  </script>
+</body>
+</html>
