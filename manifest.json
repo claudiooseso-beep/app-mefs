@@ -2,9 +2,25 @@
   "name": "MEFS - Ministerio Evangelístico Fuego Santo",
   "short_name": "MEFS",
   "description": "Aplicación oficial de la iglesia Ministerio Evangelístico Fuego Santo: calendario, devocionales diarios y asignaciones de culto.",
-  "start_url": "./index.html",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#FAF8F4",
+  "orientation": "portrait-primary",
+  "background_color": "#1B365D",
   "theme_color": "#1B365D",
-  "lang": "es"
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }

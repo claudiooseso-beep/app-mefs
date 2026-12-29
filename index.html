@@ -7,6 +7,11 @@
   <meta name="description" content="MEFS - Ministerio Evangelístico Fuego Santo. Calendario de actividades, devocionales diarios y asignaciones de culto." />
   <title>MEFS — Ministerio Evangelístico Fuego Santo</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MEFS" />
   <style>
     :root {
       --navy: #1B365D;
@@ -928,6 +933,54 @@
     }
 
     .toast.show { display: block; }
+
+    /* PWA Install Banner */
+    .install-banner {
+      background: linear-gradient(135deg, #1B365D 0%, #2B4E80 100%);
+      color: #FFFFFF;
+      border: 2px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+
+    .install-banner-text strong {
+      display: block;
+      font-size: 1.08rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .install-banner-text span {
+      font-size: 0.88rem;
+      color: #E8EFF7;
+    }
+
+    .install-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin: 0.75rem 0;
+    }
+
+    .install-step-box {
+      background: #F6F8FB;
+      border-left: 5px solid var(--gold);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      font-size: 0.98rem;
+    }
+
+    .install-step-box strong {
+      color: var(--navy);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
   </style>
 </head>
 <body>
@@ -1014,6 +1067,17 @@
         <div class="hero-siglas">MEFS</div>
         <h2>Ministerio Evangelístico Fuego Santo</h2>
         <p>Bienvenidos hermanos. Aquí encontrarás las actividades del mes, devocionales diarios bíblicos y las asignaciones de cada culto.</p>
+      </div>
+
+      <!-- Botón Instalar App en el celular (PWA) -->
+      <div id="installAppBanner" class="install-banner" style="display:none;">
+        <div class="install-banner-text">
+          <strong>📲 Instala la App MEFS en tu celular</strong>
+          <span>Accede con un solo toque desde tu pantalla principal, sin ocupar casi espacio.</span>
+        </div>
+        <button type="button" class="btn btn-gold" onclick="handleInstallClick()">
+          📲 Instalar App
+        </button>
       </div>
 
       <!-- Actividad Más Próxima -->
@@ -1344,6 +1408,20 @@
           <button type="submit" class="btn btn-primary">Guardar Asignación</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Guía de Instalación en el Celular -->
+  <div id="modalInstallGuide" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">📲 Cómo instalar MEFS en tu celular</h3>
+        <button class="close-btn" onclick="closeModal('modalInstallGuide')">×</button>
+      </div>
+      <div id="installGuideBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="closeModal('modalInstallGuide')">Entendido</button>
+      </div>
     </div>
   </div>
 
@@ -2344,6 +2422,93 @@
       renderAssignments();
     }
 
+    // =========================================================================
+    // INSTALACIÓN PWA (ANDROID 1 TOQUE + GUÍA VISUAL IPHONE/WHATSAPP)
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function isAppInstalled() {
+      return (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function isIOSDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    }
+
+    function initPWA() {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("Service Worker no registrado:", err);
+        });
+      }
+
+      const banner = document.getElementById("installAppBanner");
+      if (!isAppInstalled()) {
+        banner.style.display = "flex";
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!isAppInstalled()) {
+          banner.style.display = "flex";
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        banner.style.display = "none";
+        showToast("¡App MEFS instalada en tu celular!");
+      });
+    }
+
+    async function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          document.getElementById("installAppBanner").style.display = "none";
+        }
+        deferredInstallPrompt = null;
+        return;
+      }
+
+      const body = document.getElementById("installGuideBody");
+      if (isIOSDevice()) {
+        body.innerHTML = `
+          <p>En <strong>iPhone / iPad</strong>, sigue estos 2 pasos sencillos desde <strong>Safari</strong>:</p>
+          <div class="install-steps">
+            <div class="install-step-box">
+              <strong>Paso 1: Toca el botón Compartir</strong>
+              Es el cuadrado con una flecha hacia arriba (⬆️) ubicado en la parte inferior de tu pantalla.
+            </div>
+            <div class="install-step-box">
+              <strong>Paso 2: Elige "Agregar a inicio"</strong>
+              Desliza hacia abajo en el menú, toca <strong>Agregar a inicio</strong> y luego presiona <strong>Agregar</strong> arriba a la derecha.
+            </div>
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <p>Para instalar la app en tu celular <strong>Android</strong>:</p>
+          <div class="install-steps">
+            <div class="install-step-box">
+              <strong>Si abriste este enlace desde WhatsApp:</strong>
+              Toca los <strong>3 puntitos (⋮)</strong> arriba a la derecha y elige <strong>Abrir en Chrome</strong>.
+            </div>
+            <div class="install-step-box">
+              <strong>En Google Chrome:</strong>
+              Toca los <strong>3 puntitos (⋮)</strong> arriba a la derecha y presiona <strong>Instalar aplicación</strong> (o <strong>Agregar a la pantalla principal</strong>).
+            </div>
+          </div>
+        `;
+      }
+      openModal("modalInstallGuide");
+    }
+
     // Exponer funciones al ámbito global para los eventos onclick/onsubmit
     Object.assign(window, {
       switchTab,
@@ -2372,12 +2537,14 @@
       openAssignModal,
       saveAssign,
       deleteAssign,
-      closeModal
+      closeModal,
+      handleInstallClick
     });
 
     initFontScale();
     renderAll();
     initFirebase();
+    initPWA();
   </script>
 </body>
 </html>
