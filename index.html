@@ -423,6 +423,155 @@ Verificación: El dominio quedará agregado a la lista. Ahora puedes tocar 🔒 
 
 Si prefieres no editar el archivo manualmente, cuando llegues al paso 5 puedes copiar y pegar aquí tu bloque firebaseConfig (son datos públicos de conexión web, la seguridad real la dan las reglas de Firestore y tu contraseña) y te entrego el index.html ya ensamblado para subir directo a GitHub.
 
+el archivo index lo reemplazo completo?
+
+Sí, debes reemplazarlo por completo. Los otros dos archivos (manifest.json y README.md) se quedan tal cual están en tu repositorio.   
+image_82af1d.png
+
+Antes de guardar el cambio en GitHub, ten en cuenta solo dos detalles:
+
+Nombre exacto: Si al descargarlo tu computador le puso index_2.html o index (1).html, cámbiale el nombre a index.html para que sobrescriba al anterior y no queden dos archivos distintos.
+
+Datos de Firebase: Asegúrate de reemplazar los textos PEGA_AQUI_... por tu bloque real de firebaseConfig.   
+index.html
+
+Puedes hacer el reemplazo en GitHub de cualquiera de estas dos formas:
+
+Subiendo el archivo: En tu repositorio app-mefs, haz clic en Add file → Upload files, arrastra el nuevo index.html y presiona Commit changes (GitHub detecta que tiene el mismo nombre y reemplaza el antiguo automáticamente).
+
+Copiando y pegando: Abre tu index.html actual en GitHub, haz clic en el ícono del lápiz, selecciona todo el código viejo (Ctrl + A), bórralo, pega todo el código nuevo y presiona Commit changes.
+
+Si ya tienes el bloque firebaseConfig de Firebase y prefieres no editarlo a mano, pégalo aquí y te devuelvo el index.html final listo para subir.
+
+Vas muy bien, ya estás exactamente en la pantalla correcta de Authentication en tu proyecto app-mefs. Sigue estos pasos desde ahí:   
+image_81d529.png
+
+Activa el acceso por correo: Haz clic en Correo electrónico/contraseña (el primer botón bajo Proveedores nativos). En la ventana que se abre, activa solo el primer interruptor (Habilitar) —deja apagado el de Vínculo de correo electrónico— y presiona Guardar.
+
+Crea tu usuario administrador: Arriba, haz clic en la pestaña Usuarios (a la izquierda de Método de acceso), presiona Agregar usuario, escribe el correo y la contraseña que usarás como administrador y guarda.
+
+Autoriza tu dominio de GitHub Pages: Arriba, entra a la pestaña Configuración (la última a la derecha dentro de Authentication), ve a Dominios autorizados, haz clic en Agregar dominio y escribe claudiooseso-beep.github.io.
+
+Crea la base de datos en tiempo real: En el menú izquierdo, haz clic en Bases de datos y alm... y selecciona Firestore Database. Crea la base de datos en modo de producción y, una vez creada, ve a la pestaña Reglas, pega las reglas de seguridad del mensaje anterior y presiona Publicar.
+
+Obtén tu firebaseConfig: En el menú izquierdo arriba, haz clic en el engranaje Configuración → Configuración del proyecto, baja hasta Tus apps, toca el ícono web (</>), registra la app con el nombre MEFS y copia el bloque firebaseConfig.   
+image_82af1d.png
++ 1
+
+Cuando tengas ese bloque firebaseConfig, pégalo aquí si quieres y te entrego el archivo index.html ya listo para subir a GitHub.
+
+¡Ojo! Ahí entraste a Realtime Database, pero el archivo index.html de tu app está conectado a Firestore Database (son dos bases de datos distintas dentro de Firebase).   
+index.html
++ 1
+
+Haz este pequeño cambio antes de seguir:
+
+Presiona Cancelar (o la X) en esa ventana que tienes abierta.
+
+En el menú izquierdo, haz clic en Bases de datos y alm... y elige Firestore Database (Cloud Firestore).
+
+Haz clic en Crear base de datos, elige una ubicación cercana (por ejemplo southamerica-east1 — São Paulo — o nam5), selecciona Comenzar en modo de producción y presiona Crear.
+
+Cuando se abra la base de datos, entra a la pestaña Reglas, reemplaza todo el texto por las reglas que te dejé antes y presiona Publicar:
+
+JavaScript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /mefs_data/{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}
+Por último, haz clic en el engranaje Configuración → Configuración del proyecto (arriba a la izquierda), baja hasta Tus apps, toca el ícono web (</>), registra la app como MEFS y pégame aquí el bloque firebaseConfig para entregarte tu index.html listo para subir a GitHub.
+
+
+image_81ca7b.png
+¡Perfecto! Ya estás en Cloud Firestore, que es la base de datos correcta. Sigue así con los 3 pasos de esa pantalla:
+
+Edición: Deja marcada Edición Standard (como ya aparece seleccionada) y presiona el botón azul Siguiente.
+
+ID y ubicación de la base de datos: Deja el ID por defecto ((default)), elige la ubicación más cercana (por ejemplo, Santiago (southamerica-west1) o São Paulo (southamerica-east1)) y presiona Siguiente.
+
+Configurar: Selecciona Comenzar en modo de producción y haz clic en Crear.   
+image_81c2fa.png
+
+Cuando termine de crearse la base de datos (tarda unos segundos), entra a la pestaña Reglas, reemplaza el texto por las reglas de seguridad que te dejé en el mensaje anterior y presiona Publicar. Luego solo faltará copiar tu firebaseConfig desde Configuración del proyecto → Tus apps (</>).
+
+¡Excelente, está perfecto así! Deja desmarcada la casilla de Firebase Hosting tal como la tienes y haz lo siguiente:
+
+Presiona el botón azul Registrar app.
+
+En el paso 2 (Agrega el SDK de Firebase) que se abrirá justo abajo, verás un recuadro con código y el bloque const firebaseConfig = { ... };.
+
+Copia ese bloque firebaseConfig (puedes hacer clic en el botón de copiar del recuadro o seleccionar solo desde const firebaseConfig = { hasta };) y pégalo aquí en el chat.
+
+Luego presiona Ir a la consola abajo para cerrar esa ventana.   
+image_81b79b.png
+
+Apenas me pegues el bloque firebaseConfig, te entrego el archivo index.html ya ensamblado y listo para reemplazar en tu repositorio de GitHub.
+
+// Import the functions you need from the SDKs you need
+
+import { initializeApp } from "firebase/app";
+
+// TODO: Add SDKs for Firebase products that you want to use
+
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+
+
+// Your web app's Firebase configuration
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyBzUmiAasccTLG2Pk_Aw1PbfFPfDyUJSyQ",
+
+authDomain: "app-mefs.firebaseapp.com",
+
+projectId: "app-mefs",
+
+storageBucket: "app-mefs.firebasestorage.app",
+
+messagingSenderId: "347965673949",
+
+appId: "1:347965673949:web:6c33834e3a9113c8f6a634"
+
+};
+
+
+
+// Initialize Firebase
+
+const app = initializeApp(firebaseConfig);
+
+Listo, ya integré tu configuración de Firebase (app-mefs) dentro del archivo index.html. Descárgalo aquí:
+
+Icono de HTML
+index
+ HTML 
+Últimos pasos para dejarla funcionando en vivo
+Verifica el nombre del archivo: Si al descargarlo tu computador le agrega un número (como index (1).html), cámbiale el nombre a index.html.
+
+Súbelo a GitHub: Entra a tu repositorio app-mefs, haz clic en Add file → Upload files, arrastra este index.html (reemplazará automáticamente al anterior) y presiona Commit changes.
+
+Espera 1 a 2 minutos y abre tu app: Entra a [https://claudiooseso-beep.github.io/app-mefs/](https://claudiooseso-beep.github.io/app-mefs/) y recarga la página (tecla F5). Arriba debería aparecer la etiqueta verde 🟢 Conectado en vivo con la iglesia.
+
+Prueba el acceso de Administrador:
+
+Toca el botón 🔒 Admin arriba a la derecha e inicia sesión con el correo y contraseña que creaste en Authentication → Usuarios.
+
+Haz una pequeña prueba (por ejemplo, editar un horario o agregar una actividad) y abre el enlace de la app desde tu celular para confirmar que el cambio aparece al instante.
+
+Dentro de la barra dorada de administrador verás el botón 🔑 Cambiar clave, y en la pantalla de ingreso el enlace ¿Olvidaste tu contraseña? para recuperar el acceso por correo cuando lo necesites.
+
+Recordatorio rápido: Si al abrir la app aparece un aviso amarillo sobre permisos de Firestore, revisa en Firebase → Firestore Database → Reglas que hayas publicado las reglas de lectura/escritura y en Authentication → Configuración → Dominios autorizados que esté agregado claudiooseso-beep.github.io.   
+image_82af1d.png
++ 1
+
+Pruébala y me avisas cómo te fue o si aparece algún mensaje en pantalla.
+
 
 
 
@@ -431,7 +580,7 @@ Si prefieres no editar el archivo manualmente, cuando llegues al paso 5 puedes c
 
 Gemini es una IA y puede cometer errores.
 
-Setting up application security rules and password recovery workflows
+Configuring firebase credentials for the application
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -1807,12 +1956,12 @@ Setting up application security rules and password recovery workflows
     // Reemplaza los valores entre comillas con los de tu consola de Firebase
     // =========================================================================
     const firebaseConfig = {
-      apiKey: "PEGA_AQUI_TU_API_KEY",
-      authDomain: "PEGA_AQUI_TU_AUTH_DOMAIN",
-      projectId: "PEGA_AQUI_TU_PROJECT_ID",
-      storageBucket: "PEGA_AQUI_TU_STORAGE_BUCKET",
-      messagingSenderId: "PEGA_AQUI_TU_MESSAGING_SENDER_ID",
-      appId: "PEGA_AQUI_TU_APP_ID"
+      apiKey: "AIzaSyBzUmiAasccTLG2Pk_Aw1PbfFPfDyUJSyQ",
+      authDomain: "app-mefs.firebaseapp.com",
+      projectId: "app-mefs",
+      storageBucket: "app-mefs.firebasestorage.app",
+      messagingSenderId: "347965673949",
+      appId: "1:347965673949:web:6c33834e3a9113c8f6a634"
     };
 
     const isFirebaseConfigured =
