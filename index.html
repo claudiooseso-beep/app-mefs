@@ -754,12 +754,47 @@
       margin-top: 0.35rem;
     }
 
+    .devo-body p {
+      margin-bottom: 0.85rem;
+      line-height: 1.72;
+      color: var(--text);
+    }
+
+    .devo-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .devo-app {
+      background: #FFF9EB;
+      border-left: 4px solid var(--gold);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin-top: 0.9rem;
+      color: var(--navy-dark);
+    }
+
     .devo-prayer {
       background: #F0F5FA;
+      border-left: 4px solid var(--navy);
       border-radius: 10px;
-      padding: 0.8rem 1rem;
-      margin-top: 0.75rem;
+      padding: 0.85rem 1rem;
+      margin-top: 0.8rem;
       color: var(--navy-dark);
+    }
+
+    .devo-daily-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    .admin-devo-panel {
+      margin-top: 1.5rem;
+      border-top: 2px dashed var(--border);
+      padding-top: 1.15rem;
     }
 
     /* Prayer Requests (Peticiones) */
@@ -1199,7 +1234,7 @@
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">✨ Palabra del Día</h3>
-          <button class="btn btn-sm btn-outline" onclick="switchTab('devocionales')">Ver todos los devocionales</button>
+          <button class="btn btn-sm btn-outline" onclick="switchTab('devocionales')">Leer devocional completo de hoy</button>
         </div>
         <div id="homeDevoContent"></div>
       </div>
@@ -1257,14 +1292,15 @@
     <section id="sec-devocionales" class="section">
       <div class="card-header">
         <div>
-          <h2 class="section-title">📖 Devocionales Diarios</h2>
-          <p class="section-subtitle">Reflexiones bíblicas breves y claras. Presiona "Escuchar devocional" para oír la lectura en voz alta.</p>
+          <h2 class="section-title">📖 Devocional del Día</h2>
+          <p class="section-subtitle">Cada día se renueva automáticamente con una reflexión bíblica completa. Presiona "Escuchar devocional" para oírlo en voz alta.</p>
         </div>
         <button id="addDevoBtn" class="btn btn-gold" style="display:none;" onclick="openDevoModal()">
-          ➕ Nuevo Devocional
+          ➕ Programar Devocional
         </button>
       </div>
       <div id="devosList" class="item-list"></div>
+      <div id="adminDevosManage" class="admin-devo-panel" style="display:none;"></div>
     </section>
 
     <!-- SECCIÓN 4: PETICIONES DE ORACIÓN -->
@@ -1484,11 +1520,15 @@
   <div id="modalDevo" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal">
       <div class="modal-header">
-        <h3 id="devoModalTitle" class="modal-title">Nuevo Devocional</h3>
+        <h3 id="devoModalTitle" class="modal-title">Programar Devocional</h3>
         <button class="close-btn" onclick="closeModal('modalDevo')">×</button>
       </div>
       <form onsubmit="saveDevo(event)">
         <input type="hidden" id="devoId" />
+        <div class="form-group">
+          <label for="devoDate">Fecha en que se mostrará (solo ese día)</label>
+          <input type="date" id="devoDate" class="form-control" required />
+        </div>
         <div class="form-group">
           <label for="devoTitle">Título</label>
           <input type="text" id="devoTitle" class="form-control" required />
@@ -1498,16 +1538,20 @@
           <input type="text" id="devoRef" class="form-control" placeholder="Ej: Salmos 23:1-3" required />
         </div>
         <div class="form-group">
-          <label for="devoVerse">Versículo</label>
-          <textarea id="devoVerse" class="form-control" rows="2" required></textarea>
+          <label for="devoVerse">Pasaje / Versículo</label>
+          <textarea id="devoVerse" class="form-control" rows="3" required></textarea>
         </div>
         <div class="form-group">
-          <label for="devoBody">Reflexión</label>
-          <textarea id="devoBody" class="form-control" rows="4" required></textarea>
+          <label for="devoBody">Reflexión (puedes separar párrafos con Enter)</label>
+          <textarea id="devoBody" class="form-control" rows="6" required></textarea>
         </div>
         <div class="form-group">
-          <label for="devoPrayer">Oración breve</label>
-          <textarea id="devoPrayer" class="form-control" rows="2" required></textarea>
+          <label for="devoApp">Aplicación para hoy (opcional)</label>
+          <textarea id="devoApp" class="form-control" rows="2" placeholder="Ej: Toma un momento hoy para orar por..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="devoPrayer">Oración</label>
+          <textarea id="devoPrayer" class="form-control" rows="3" required></textarea>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" onclick="closeModal('modalDevo')">Cancelar</button>
@@ -1646,6 +1690,311 @@
       const diff = (targetDay - now.getDay() + 7) % 7;
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff + offsetWeeks * 7);
       return toDateStr(d);
+    }
+
+    // Biblioteca de 31 devocionales bíblicos completos (cambia automáticamente cada día)
+    const DAILY_DEVOTIONALS_LIBRARY = [
+      {
+            "id": "lib-1",
+            "title": "El Señor es nuestro Pastor fiel",
+            "ref": "Salmos 23:1-3",
+            "verse": "Jehová es mi pastor; nada me faltará. En lugares de delicados pastos me hará descansar; junto a aguas de reposo me pastoreará. Confortará mi alma; me guiará por sendas de justicia por amor de su nombre.",
+            "body": "Cuando el rey David escribió este salmo, no hablaba desde un palacio libre de problemas, sino desde la experiencia de haber conocido el peligro, el cansancio y la soledad. Como antiguo pastor de ovejas, David sabía que una oveja sin cuidado se pierde fácilmente, se asusta ante cualquier ruido y no sabe encontrar agua limpia por sí sola.\n\nAl declarar que Jehová es su pastor, David nos enseña que nuestra seguridad no depende de cuánto control tengamos sobre las circunstancias, sino de quién nos guía cada día. Dios conoce nuestras debilidades, nuestras preocupaciones familiares, nuestra salud y las cargas que a veces guardamos en silencio. Él no nos empuja con dureza; nos conduce con paciencia hacia pastos verdes y aguas tranquilas donde el alma puede volver a respirar.\n\nHoy el Señor te invita a soltar el afán y recordar que no caminas solo. Aunque el sendero parezca incierto o el cuerpo sienta el peso de los años, la fidelidad de Dios no envejece ni se cansa. Si permaneces cerca de su voz mediante la oración y su Palabra, Él confortará tu corazón y te guiará con justicia y paz.",
+            "application": "Toma cinco minutos en silencio hoy para entregarle al Señor por nombre aquella preocupación que más te quita la paz, confiando en que Él cuida de ti como un buen pastor.",
+            "prayer": "Señor Jesús, gracias porque eres mi Pastor fiel y nada me faltará en tus manos. Conforta hoy mi alma, renueva mis fuerzas físicas y espirituales, y guía a mi familia por caminos de paz y justicia. Amén."
+      },
+      {
+            "id": "lib-2",
+            "title": "Fuerzas renovadas para quienes esperan en Dios",
+            "ref": "Isaías 40:29-31",
+            "verse": "Él da esfuerzo al cansado, y multiplica las fuerzas al que no tiene ningunas. Los muchachos se fatigan y se cansan, los jóvenes flaquean y caen; pero los que esperan a Jehová tendrán nuevas fuerzas; levantarán alas como las águilas; correrán, y no se cansarán; caminarán, y no se fatigarán.",
+            "body": "Hay días en los que el cansancio no es solamente físico, sino también emocional y espiritual. Las pruebas prolongadas, las noticias difíciles o la espera de una respuesta de oración pueden hacer que nuestro ánimo decaiga. El profeta Isaías le habló precisamente a un pueblo agotado que sentía que Dios se había olvidado de su situación.\n\nLa promesa del Señor es clara y consoladora: hasta las fuerzas humanas más jóvenes tienen un límite, pero la fortaleza que viene de Dios se renueva cada mañana. Esperar en Jehová no significa quedarse cruzado de brazos con resignación, sino depositar activamente nuestra confianza en Él, creyendo que su tiempo es perfecto y que su mano sigue obrando aun cuando no lo vemos.\n\nCuando aprendemos a depender del Señor en medio de nuestra debilidad, descubrimos que Él no solo nos ayuda a volar en los momentos de victoria, sino también a caminar con firmeza en la rutina diaria. Cada paso dado con fe está sostenido por su Espíritu Santo.",
+            "application": "Si hoy te sientes agotado o desanimado, detente un momento antes de seguir con tus deberes y pide al Espíritu Santo que renueve tu vigor interior.",
+            "prayer": "Padre celestial, reconozco que mis propias fuerzas son limitadas, pero en ti hay poder inagotable. Levanta hoy mi ánimo, fortalece mi cuerpo y enséñame a esperar con fe y paciencia en tus promesas. Amén."
+      },
+      {
+            "id": "lib-3",
+            "title": "La paz que guarda el corazón y la mente",
+            "ref": "Filipenses 4:6-7",
+            "verse": "Por nada estéis afanosos, sino sean conocidas vuestras peticiones delante de Dios en toda oración y ruego, con acción de gracias. Y la paz de Dios, que sobrepasa todo entendimiento, guardará vuestros corazones y vuestros pensamientos en Cristo Jesús.",
+            "body": "El apóstol Pablo escribió estas palabras estando preso y sin saber cuál sería el resultado de su juicio. Sin embargo, su carta está llena de gozo y serenidad. ¿Cuál era su secreto? No negaba la existencia de los problemas, pero había aprendido a transformar cada motivo de preocupación en un motivo de oración.\n\nEl afán roba el sueño, desgasta el corazón y nos hace imaginar escenarios llenos de temor. Por eso Dios nos ofrece un intercambio maravilloso: nosotros le entregamos nuestras peticiones con humildad y gratitud, y Él coloca su paz como un centinela que custodia nuestra mente y nuestros sentimientos. No es una paz que depende de que todo salga perfecto, sino una calma sobrenatural que nace de saber que el Señor tiene el control.\n\nObserva que Pablo añade un detalle esencial: orar con acción de gracias. Agradecer a Dios antes de ver la respuesta es un acto de fe madura que recuerda todo lo que el Señor ya ha hecho por nosotros en el pasado.",
+            "application": "Cada vez que hoy llegue un pensamiento de ansiedad, respóndele inmediatamente con una breve oración de entrega y da gracias a Dios por tres bendiciones concretas de tu vida.",
+            "prayer": "Señor Jesús, pongo delante de ti cada inquietud que pesa en mi mente. Gracias porque siempre me escuchas y cuidas de los míos. Llena hoy mi hogar y mi corazón con tu paz que sobrepasa todo entendimiento. Amén."
+      },
+      {
+            "id": "lib-4",
+            "title": "Lámpara a nuestros pies y luz en el camino",
+            "ref": "Salmos 119:105-107",
+            "verse": "Lámpara es a mis pies tu palabra, y lumbrera a mi camino. Juré y ratifiqué que guardaré tus justos juicios. Afligido estoy en gran manera; vivifícame, oh Jehová, conforme a tu palabra.",
+            "body": "En los tiempos bíblicos no existía el alumbrado público en los caminos nocturnos. Quien viajaba de noche llevaba una pequeña lámpara de aceite que no iluminaba todo el trayecto hasta el destino final, pero sí mostraba con claridad el siguiente paso para no tropezar con las piedras ni caer en un barranco.\n\nAsí obra la Palabra de Dios en nuestra vida diaria. Muchas veces deseamos conocer el futuro completo de los próximos meses o años, pero el Señor nos entrega la luz necesaria para caminar hoy en obediencia y verdad. Cuando leemos y meditamos las Escrituras cada día, nuestra mente se renueva, discernimos mejor nuestras decisiones y encontramos consuelo en medio de la aflicción.\n\nNo dejemos la Biblia cerrada sobre la mesa como un adorno. Abrámosla con reverencia y expectación, sabiendo que el mismo Dios que inspiró cada versículo sigue hablando con poder y ternura a sus hijos en este tiempo.",
+            "application": "Lee hoy en voz alta un capítulo breve de los Salmos o de los Evangelios y subraya una promesa que puedas recordar durante toda la jornada.",
+            "prayer": "Señor, gracias por el tesoro de tu Santa Palabra. Ilumina mis pasos hoy, guárdame de todo tropiezo y vivifica mi espíritu conforme a tus promesas verdaderas. Amén."
+      },
+      {
+            "id": "lib-5",
+            "title": "Dios es nuestro amparo y pronto auxilio",
+            "ref": "Salmos 46:1-3",
+            "verse": "Dios es nuestro amparo y fortaleza, nuestro pronto auxilio en las tribulaciones. Por tanto, no temeremos, aunque la tierra sea removida, y se traspasen los montes al corazón del mar; aunque bramen y se turben sus aguas, y tiemblen los montes a causa de su braveza.",
+            "body": "Vivimos en un mundo cambiante donde de un día para otro pueden surgir crisis económicas, enfermedades inesperadas o situaciones que sacuden nuestra estabilidad. El salmista usa imágenes muy fuertes —montes que se mueven y mares embravecidos— para describir esos momentos en que parece que todo a nuestro alrededor tiembla.\n\nSin embargo, en medio de la tormenta se levanta una verdad inconmovible: Dios es nuestro refugio seguro y nuestro pronto auxilio. La expresión «pronto auxilio» nos asegura que el Señor no llega tarde ni se queda lejos observando nuestro dolor; Él está presente y disponible justo cuando más lo necesitamos.\n\nLa fe cristiana no consiste en no sentir nunca temor, sino en saber hacia dónde correr cuando el miedo toca la puerta. Cuando corremos a los brazos de Dios en oración y adoración, descubrimos que ninguna tormenta es más grande que el Creador del universo.",
+            "application": "Si estás atravesando una prueba difícil o conoces a un hermano en tribulación, llámalo o envíale hoy un mensaje recordándole que Dios es su refugio fiel.",
+            "prayer": "Dios todopoderoso, tú eres mi amparo, mi roca y mi fortaleza. Aunque las circunstancias cambien, mi confianza está puesta en ti. Sostén hoy a mi familia y a toda nuestra iglesia con tu mano poderosa. Amén."
+      },
+      {
+            "id": "lib-6",
+            "title": "Fortalecidos por la gracia de Cristo",
+            "ref": "Filipenses 4:11-13",
+            "verse": "No lo digo porque tenga escasez, pues he aprendido a contentarme, cualquiera que sea mi situación. Sé vivir humildemente, y sé tener abundancia; en todo y por todo estoy enseñado, así para estar saciado como para tener hambre, así para tener abundancia como para padecer necesidad. Todo lo puedo en Cristo que me fortalece.",
+            "body": "Muchas veces citamos el versículo trece de manera aislada, pero su verdadero significado brilla aún más cuando leemos los versículos anteriores. Pablo explica que el contentamiento cristiano no nace automáticamente: se aprende caminando con Jesús tanto en los días de abundancia como en los tiempos de escasez.\n\n«Todo lo puedo en Cristo que me fortalece» no es una frase de orgullo humano, sino una confesión de total dependencia del Señor. Significa que con Cristo podemos atravesar la necesidad sin perder la fe, podemos recibir bendición sin volvernos orgullosos, podemos perdonar cuando duele y podemos seguir sirviendo a Dios con alegría a pesar de las pruebas.\n\nLa fuente de nuestra capacidad no está en nuestras propias fuerzas ni en lo que poseemos, sino en la presencia viva de Cristo en nuestro interior. Él nos da la gracia exacta para cada jornada.",
+            "application": "Agradece hoy a Dios por lo que tienes en tu mesa y en tu hogar, practicando el contentamiento y pidiendo a Cristo fortaleza para tu mayor desafío de esta semana.",
+            "prayer": "Amado Jesús, enséñame a vivir con un corazón agradecido y contento en toda circunstancia. Fortaléceme hoy con tu gracia para honrarte con mis palabras, mis decisiones y mi servicio. Amén."
+      },
+      {
+            "id": "lib-7",
+            "title": "Misericordias nuevas cada mañana",
+            "ref": "Lamentaciones 3:21-24",
+            "verse": "Esto recapacitaré en mi corazón, por lo tanto esperaré. Por la misericordia de Jehová no hemos sido consumidos, porque nunca decayeron sus misericordias. Nuevas son cada mañana; grande es tu fidelidad. Mi porción es Jehová, dijo mi alma; por tanto, en él esperaré.",
+            "body": "El libro de Lamentaciones fue escrito en medio de uno de los momentos más dolorosos de la historia de Israel. El profeta Jeremías miraba ruinas y tristeza a su alrededor, y su alma estaba abatida. Pero en medio del llanto, tomó una decisión consciente: «Esto recapacitaré en mi corazón, por lo tanto esperaré».\n\nCuando nuestros pensamientos se quedan atrapados en el dolor del pasado o en los errores cometidos ayer, perdemos la esperanza. Jeremías nos enseña a dirigir intencionalmente nuestra memoria hacia el carácter fiel de Dios. Cada amanecer es un recordatorio visible de que la misericordia del Señor no se agotó ayer; hoy vuelve a derramarse fresca y abundante sobre nuestra vida.\n\nNo importa cuán difícil haya sido la jornada anterior: si hoy abriste tus ojos, es porque Dios aún tiene propósito, cuidado y gracia nueva preparada para ti. Haz del Señor tu porción y tu esperanza en este nuevo día.",
+            "application": "Al iniciar o continuar tu día, recuerda conscientemente dos momentos de tu vida en los que Dios mostró su fidelidad contigo, y dale gracias por su misericordia nueva hoy.",
+            "prayer": "Señor misericordioso, gracias por el regalo de un nuevo día de vida. Grande es tu fidelidad para conmigo y mi casa. Renueva hoy mi esperanza y ayúdame a caminar disfrutando de tu amor. Amén."
+      },
+      {
+            "id": "lib-8",
+            "title": "Confía en el Señor con todo tu corazón",
+            "ref": "Proverbios 3:5-6",
+            "verse": "Fíate de Jehová de todo tu corazón, y no te apoyes en tu propia prudencia. Reconócelo en todos tus caminos, y él enderezará tus veredas.",
+            "body": "A lo largo de la vida acumulamos experiencia, consejos y conocimientos muy valiosos; sin embargo, la sabiduría humana siempre ve solo una parte del panorama. Por eso el libro de Proverbios nos advierte con ternura que no nos apoyemos únicamente en nuestra propia comprensión cuando enfrentamos decisiones importantes.\n\nConfiar en Jehová «de todo corazón» implica no dejar áreas reservadas donde queramos actuar a nuestra manera. Significa invitar al Señor a cada aspecto de nuestra vida cotidiana: nuestras relaciones familiares, nuestras finanzas, nuestra salud, nuestro servicio en la iglesia y nuestras conversaciones diarias.\n\nLa promesa que acompaña esta obediencia es preciosa: Él enderezará nuestras veredas. Dios sabe abrir caminos donde nosotros solo vemos muros y sabe corregir nuestro rumbo a tiempo para librarnos de dolores innecesarios. Cuando lo reconocemos en todo, caminamos seguros.",
+            "application": "Antes de tomar cualquier decisión importante hoy, por pequeña que parezca, haz una pausa breve y pregunta en oración: «Señor, ¿qué te agrada a ti en esta situación?».",
+            "prayer": "Padre sabio y bueno, quiero confiar en ti con todo mi corazón y no solo en mi propio entendimiento. Te reconozco en todos mis caminos hoy; endereza mis pasos y guíame conforme a tu voluntad. Amén."
+      },
+      {
+            "id": "lib-9",
+            "title": "El descanso verdadero en Jesús",
+            "ref": "Mateo 11:28-30",
+            "verse": "Venid a mí todos los que estáis trabajados y cargados, y yo os haré descansar. Llevad mi yugo sobre vosotros, y aprended de mí, que soy manso y humilde de corazón; y hallaréis descanso para vuestras almas; porque mi yugo es fácil, y ligera mi carga.",
+            "body": "Jesús pronunció esta invitación mirando a multitudes agobiadas por el peso de la vida, la culpa y las exigencias religiosas imposibles de cumplir. Hoy muchas personas siguen cargando mochilas muy pesadas: preocupaciones por los hijos, recuerdos dolorosos, temores sobre el futuro o la sensación de no ser suficientes.\n\nLo hermoso del llamado de Cristo es que no nos pide que primero resolvamos todo para luego acercarnos a Él. Al contrario, nos llama tal como estamos: trabajados y cargados. El descanso que Jesús ofrece no es simplemente dormir unas horas más, sino una paz profunda en el alma que llega cuando caminamos unidos a Él bajo su yugo.\n\nEn el campo, un yugo unía a dos bueyes para que el más fuerte llevara el mayor peso y guiara al más débil. Cuando nos unimos a Cristo y aprendemos de su mansedumbre y humildad, descubrimos que Él lleva la carga más pesada por nosotros.",
+            "application": "Deja hoy de intentar resolverlo todo con tus propias fuerzas; comparte tu carga con Cristo en oración y trata con mansedumbre a quienes te rodean.",
+            "prayer": "Señor Jesús, hoy vengo a ti con todas mis cargas y cansancios. Gracias porque eres manso y humilde de corazón. Recibo tu descanso para mi alma y decido caminar unido a ti durante todo este día. Amén."
+      },
+      {
+            "id": "lib-10",
+            "title": "Nada nos podrá separar del amor de Dios",
+            "ref": "Romanos 8:37-39",
+            "verse": "Antes, en todas estas cosas somos más que vencedores por medio de aquel que nos amó. Por lo cual estoy seguro de que ni la muerte, ni la vida, ni ángeles, ni principados, ni potestades, ni lo presente, ni lo por venir, ni lo alto, ni lo profundo, ni ninguna otra cosa creada nos podrá separar del amor de Dios, que es en Cristo Jesús Señor nuestro.",
+            "body": "En momentos de prueba o enfermedad, el enemigo suele susurrar una mentira muy cruel: que Dios ha dejado de amarnos o que nos ha abandonado. El apóstol Pablo derriba completamente esa mentira en uno de los pasajes más gloriosos de toda la Biblia.\n\nEl amor de Dios por nosotros no es un sentimiento pasajero que sube y baja según nuestro estado de ánimo; fue demostrado de manera definitiva en la cruz del Calvario. Por eso Pablo declara con absoluta certeza que ni las dificultades del presente ni la incertidumbre del mañana tienen poder para cortar el lazo que nos une a Cristo.\n\nSer «más que vencedores» no significa vivir sin batallas, sino atravesar cada batalla sabiendo que el amor de Dios nos sostiene, nos transforma y nos asegura la victoria eterna. Afírmate hoy en esta verdad inmutable.",
+            "application": "Cada vez que el desánimo o la duda quieran entrar en tu corazón hoy, lee en voz alta Romanos 8:38-39 y reafirma que eres profundamente amado por Dios.",
+            "prayer": "Padre eterno, gracias por tu amor inmenso demostrado en Cristo Jesús. Afirma mi corazón en la certeza de que nada ni nadie puede separarme de ti, y hazme caminar hoy en victoria y gratitud. Amén."
+      },
+      {
+            "id": "lib-11",
+            "title": "El gozo del Señor es nuestra fortaleza",
+            "ref": "Nehemías 8:9-10",
+            "verse": "Día santo es a Jehová nuestro Dios; no os entristezcáis, ni lloréis... Id, comed grosuras, y bebed vino dulce, y enviad porciones a los que no tienen nada preparado; porque día santo es a nuestro Señor; no os entristezcáis, porque el gozo de Jehová es vuestra fuerza.",
+            "body": "Después de muchos años de exilio y esfuerzo reconstruyendo los muros de Jerusalén, el pueblo escuchó nuevamente la lectura de la Palabra de Dios y comenzó a llorar al reconocer sus fallas. Entonces Nehemías y Esdras los consolaron con una enseñanza vital: la tristeza constante nos debilita, pero el gozo que proviene de Dios nos fortalece.\n\nEl gozo cristiano es muy distinto a la alegría superficial que depende de que todo salga como planeamos. El gozo del Señor nace de saber que nuestros pecados han sido perdonados, que pertenecemos a la familia de Dios y que Él camina con nosotros. Además, nota cómo en este pasaje el gozo genuino siempre se comparte: «enviad porciones a los que no tienen nada preparado».\n\nCuando alabamos a Dios y bendecimos a otros con generosidad, la tristeza pierde fuerza y nuestro espíritu se llena de nueva energía.",
+            "application": "Escucha hoy una alabanza que edifique tu espíritu y busca una manera sencilla de compartir alegría o ayuda con un vecino o hermano de la iglesia.",
+            "prayer": "Señor, gracias porque tu presencia trae verdadero gozo a mi vida. Aleja de mí el espíritu de tristeza y desánimo, y lléname hoy de tu alegría para fortalecerme y bendecir a quienes me rodean. Amén."
+      },
+      {
+            "id": "lib-12",
+            "title": "Un corazón agradecido en todo tiempo",
+            "ref": "1 Tesalonicenses 5:16-18",
+            "verse": "Estad siempre gozosos. Orad sin cesar. Dad gracias en todo, porque esta es la voluntad de Dios para con vosotros en Cristo Jesús.",
+            "body": "Muchas veces nos preguntamos cuál es la voluntad de Dios para nuestra vida, buscando señales extraordinarias. Aquí la Escritura nos revela tres actitudes concretas que siempre agradan al Señor: cultivar el gozo, mantener una comunicación constante con Él en oración y dar gracias en toda circunstancia.\n\nEs muy importante notar la diferencia: la Biblia no nos pide dar gracias «por» el dolor o «por» la enfermedad, sino dar gracias «en» todo. Esto significa que aun en medio de una situación difícil podemos agradecer porque Dios sigue siendo bueno, porque su presencia no nos abandona y porque Él tiene poder para sacar bien de las pruebas.\n\nLa gratitud cambia nuestra manera de ver la vida. Mientras la queja empequeñece nuestra fe y nos roba la paz, un corazón agradecido abre los ojos para reconocer las múltiples muestras diarias del cuidado de Dios.",
+            "application": "Escribe o menciona en oración al menos cinco motivos concretos de gratitud hacia Dios antes de que termine el día de hoy.",
+            "prayer": "Padre bueno, gracias por la vida, por tu salvación, por nuestra iglesia y por cada cuidado que tienes con mi familia. Enséñame a orar sin cesar y a mantener un corazón agradecido en todo tiempo. Amén."
+      },
+      {
+            "id": "lib-13",
+            "title": "El Dios que nunca duerme ni descuida a los suyos",
+            "ref": "Salmos 121:1-4",
+            "verse": "Alzaré mis ojos a los montes; ¿de dónde vendrá mi socorro? Mi socorro viene de Jehová, que hizo los cielos y la tierra. No dará tu pie al resbaladero, ni se dormirá el que te guarda. He aquí, no se adormecerá ni dormirá el que guarda a Israel.",
+            "body": "Los peregrinos que subían hacia Jerusalén cantaban este salmo mirando los montes empinados y peligrosos del camino. Sabían que en aquellas rutas había riesgos reales, pero también sabían que su ayuda no venía de los montes ni de los hombres, sino del Creador del cielo y de la tierra.\n\nQué consuelo tan grande nos entrega el versículo cuatro: mientras nosotros necesitamos descansar cada noche, el Guardador de nuestra vida jamás se adormece ni se distrae. Él vela por tu entrada y tu salida, cuida de tus hijos y nietos aun cuando están lejos de tu vista, y te sostiene para que no resbales.\n\nLevanta hoy tu mirada por encima de los problemas. Quien sostiene las estrellas en el cielo es el mismo Padre amoroso que sostiene tu mano en este día.",
+            "application": "Al salir de casa o antes de acostarte hoy, repite en voz alta: «Mi socorro viene de Jehová, que hizo los cielos y la tierra», entregando a tu familia bajo su cuidado.",
+            "prayer": "Señor y Creador mío, alzo hoy mis ojos hacia ti sabiendo que de ti viene mi socorro. Guarda mi entrada y mi salida, protege a cada miembro de mi familia y sostén mis pasos en tu camino. Amén."
+      },
+      {
+            "id": "lib-14",
+            "title": "Permanecer unidos a Cristo, la Vid Verdadera",
+            "ref": "Juan 15:4-5",
+            "verse": "Permaneced en mí, y yo en vosotros. Como el pámpano no puede llevar fruto por sí mismo, si no permanece en la vid, así tampoco vosotros, si no permanecéis en mí. Yo soy la vid, vosotros los pámpanos; el que permanece en mí, y yo en él, éste lleva mucho fruto; porque separados de mí nada podéis hacer.",
+            "body": "En su última noche con los discípulos antes de la cruz, Jesús usó una imagen muy sencilla de la naturaleza: una vid y sus ramas. Una rama no tiene que esforzarse con angustia para producir uvas; su única responsabilidad es permanecer conectada al tronco, porque la savia que da vida fluye desde la vid.\n\nEn la vida cristiana a veces nos desgastamos intentando hacer muchas cosas para Dios, pero descuidamos el tiempo a solas con Él. Jesús nos recuerda con amor que el verdadero fruto —amor, gozo, paz, paciencia, benignidad y bondad— brota naturalmente cuando cultivamos una comunión diaria y cercana con Él.\n\nPermanecer en Cristo significa alimentarnos de su Palabra, conversar con Él en oración y obedecer sus enseñanzas con un corazón dispuesto. Unidos a Él, nuestra vida siempre será fructífera, sin importar la etapa o la edad en que nos encontremos.",
+            "application": "Reserva hoy un momento tranquilo, sin distracciones ni televisión, solo para conversar con Jesús y agradecerle por su presencia en tu vida.",
+            "prayer": "Señor Jesús, tú eres la Vid Verdadera y sin ti nada puedo hacer. Quiero permanecer unido a ti cada día para que tu Espíritu produzca en mí fruto abundante de amor, paz y servicio para tu gloria. Amén."
+      },
+      {
+            "id": "lib-15",
+            "title": "La valentía que nace de la presencia de Dios",
+            "ref": "Josué 1:8-9",
+            "verse": "Nunca se apartará de tu boca este libro de la ley, sino que de día y de noche meditarás en él, para que guardes y hagas conforme a todo lo que en él está escrito... Mira que te mando que te esfuerces y seas valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo en dondequiera que vayas.",
+            "body": "Cuando Moisés falleció, Josué quedó frente a una tarea enorme: guiar a todo un pueblo hacia la tierra prometida. Es muy comprensible que sintiera temor e insuficiencia ante semejante responsabilidad. Por eso el Señor le repitió tres veces que se esforzara y fuera valiente.\n\nSin embargo, Dios no le pidió a Josué que confiara en su propia fuerza militar ni en su talento. El fundamento de su valentía estaba en dos pilares: meditar y obedecer la Palabra de Dios, y recordar la promesa segura de que Jehová estaría con él en cualquier lugar adonde fuera.\n\nTal vez hoy enfrentas un desafío nuevo, una consulta médica, una conversación difícil o una responsabilidad en la iglesia. No tienes que dejarte vencer por el temor. El mismo Dios que acompañó a Josué camina a tu lado hoy.",
+            "application": "Identifica aquella situación que hoy te genera temor y da el primer paso con fe, declarando que el Señor está contigo dondequiera que vayas.",
+            "prayer": "Señor, gracias porque tu presencia me da valor y seguridad. Quita de mi corazón todo temor y desmayo, y ayúdame a esforzarme y ser valiente sabiendo que tú caminas conmigo hoy. Amén."
+      },
+      {
+            "id": "lib-16",
+            "title": "El poder de una oración perseverante",
+            "ref": "Jeremías 33:2-3",
+            "verse": "Así ha dicho Jehová, que hizo la tierra, Jehová que la formó para afirmarla; Jehová es su nombre: Clama a mí, y yo te responderé, y te enseñaré cosas grandes y ocultas que tú no conoces.",
+            "body": "Estas palabras fueron dadas a Jeremías cuando se encontraba encerrado en el patio de la cárcel. A ojos humanos, su situación parecía no tener salida y sus oraciones parecían chocar contra paredes de piedra. Justo allí Dios le recordó quién es Él: el Creador que formó y afirmó la tierra entera.\n\nEl llamado del Señor sigue vigente para nosotros hoy: «Clama a mí». Orar no es repetir frases vacías ni cumplir una rutina fría; es abrir el corazón con sinceridad delante de nuestro Padre celestial, creyendo que Él escucha atentamente cada palabra y cada lágrima.\n\nA veces Dios responde cambiando nuestra circunstancia, y otras veces responde transformando nuestro corazón y mostrándonos caminos que jamás habríamos imaginado. No dejes de orar por tu familia, por tus seres queridos que aún no conocen a Cristo y por nuestra congregación.",
+            "application": "Dedica hoy un tiempo especial para interceder por las peticiones de oración de nuestra iglesia y por un familiar que necesite conocer el amor de Dios.",
+            "prayer": "Padre eterno, hoy clamo a ti con fe y humildad. Escucha las oraciones de tu pueblo, obra milagros en nuestras familias y muéstranos tus cosas grandes y maravillosas conforme a tu perfecta voluntad. Amén."
+      },
+      {
+            "id": "lib-17",
+            "title": "El amor que se demuestra con hechos",
+            "ref": "1 Juan 3:16-18",
+            "verse": "En esto hemos conocido el amor, en que él puso su vida por nosotros; también nosotros debemos poner nuestras vidas por los hermanos... Hijitos míos, no amemos de palabra ni de lengua, sino de hecho y en verdad.",
+            "body": "En la actualidad se habla mucho del amor, pero muchas veces se reduce solo a una emoción pasajera o a palabras bonitas. El apóstol Juan nos lleva de vuelta al modelo perfecto del amor verdadero: Jesucristo entregando su vida voluntariamente por nosotros en la cruz.\n\nA partir de ese amor tan grande, la Biblia nos desafía a amar a nuestros hermanos y a nuestro prójimo con acciones concretas. Un abrazo sincero en el culto, una llamada a quien está enfermo o solo, compartir un alimento, escuchar con paciencia o perdonar una ofensa son formas reales de mostrar el corazón de Cristo.\n\nCuando la iglesia vive este amor práctico y sincero, el mundo entero puede ver que somos verdaderamente discípulos de Jesús y el nombre del Señor es glorificado.",
+            "application": "Realiza hoy un gesto concreto de amor hacia alguien: llama a un hermano que no hayas visto últimamente, ayuda en casa con alegría o brinda una palabra de aliento sincero.",
+            "prayer": "Señor Jesús, gracias por amarme hasta dar tu vida por mí. Lléname hoy de tu amor genuino para que no ame solo de palabra, sino con hechos concretos, paciencia y servicio hacia mis hermanos. Amén."
+      },
+      {
+            "id": "lib-18",
+            "title": "El perdón que sana y libera el alma",
+            "ref": "Efesios 4:31-32",
+            "verse": "Quítense de vosotros toda amargura, enojo, ira, gritería y maledicencia, y toda malicia. Antes sed benignos unos con otros, misericordiosos, perdonándoos unos a otros, como Dios también os perdonó a vosotros en Cristo.",
+            "body": "Guardar rencor en el corazón es como cargar una brasa encendida esperando que le haga daño a la otra persona, cuando en realidad quema nuestra propia paz y salud espiritual. La amargura se alimenta de recuerdos dolorosos y termina endureciendo el alma si no se la entregamos a Dios.\n\nEl apóstol Pablo nos muestra el verdadero motivo y la fuerza para perdonar: no perdonamos porque la ofensa haya sido pequeña ni porque el otro lo merezca, sino «como Dios también os perdonó a vosotros en Cristo». Cuando recordamos la inmensa deuda de pecado que Jesús borró por nosotros en la cruz, el orgullo se rinde y nace la misericordia.\n\nPerdonar es una decisión de obediencia que nos libera del pasado y abre espacio para que el Espíritu Santo sane nuestras heridas y restaure nuestra paz interior.",
+            "application": "Examina tu corazón delante de Dios hoy; si hay alguna persona con la que guardas enojo o amargura, ora por ella y entrega ese dolor al Señor para quedar libre.",
+            "prayer": "Padre misericordioso, gracias por haberme perdonado en Cristo Jesús. Limpia hoy mi corazón de toda amargura o resentimiento, y dame tu gracia para ser benigno, compasivo y pronto para perdonar. Amén."
+      },
+      {
+            "id": "lib-19",
+            "title": "Buscando primero el Reino de Dios",
+            "ref": "Mateo 6:31-33",
+            "verse": "No os afanéis, pues, diciendo: ¿Qué comeremos, o qué beberemos, o qué vestiremos? Porque los gentiles buscan todas estas cosas; pero vuestro Padre celestial sabe que tenéis necesidad de todas estas cosas. Mas buscad primeramente el reino de Dios y su justicia, y todas estas cosas os serán añadidas.",
+            "body": "En el Sermón del Monte, Jesús habló con total realismo sobre las necesidades básicas de cada hogar: el alimento, el abrigo y el sustento diario. Él no nos dice que esas cosas no importen; al contrario, nos recuerda con gran ternura que nuestro Padre celestial ya conoce perfectamente todo lo que necesitamos.\n\nEl problema aparece cuando invertimos el orden de nuestras prioridades y dejamos que la preocupación por lo material ocupe el trono de nuestro corazón. Jesús nos invita a ordenar nuestra vida poniendo en primer lugar el Reino de Dios: buscar su presencia, vivir con honestidad, honrarlo con nuestra familia y servirle con fidelidad.\n\nCuando Dios ocupa el primer lugar en nuestra agenda y en nuestro corazón, vivimos libres de la angustia y experimentamos cómo el Padre provee fielmente todo lo necesario a su debido tiempo.",
+            "application": "Revisa tus prioridades de esta semana y asegúrate de apartar primero el tiempo para Dios, la oración y la congregación, confiando en su provisión para todo lo demás.",
+            "prayer": "Padre celestial, gracias porque conoces cada necesidad de mi hogar antes de que yo la pida. Ayúdame a buscar primeramente tu Reino y tu justicia cada día, descansando en tu fiel provisión. Amén."
+      },
+      {
+            "id": "lib-20",
+            "title": "Una fe que camina aunque no vea todo",
+            "ref": "Hebreos 11:1 y 6",
+            "verse": "Es, pues, la fe la certeza de lo que se espera, la convicción de lo que no se ve... Pero sin fe es imposible agradar a Dios; porque es necesario que el que se acerca a Dios crea que le hay, y que es galardonador de los que le buscan.",
+            "body": "La fe bíblica no es un salto ciego al vacío ni un simple deseo optimista. La Escritura la define como una certeza firme apoyada en el carácter veraz de Dios. Creemos en sus promesas no porque las circunstancias parezcan favorables, sino porque conocemos a Aquel que prometió y sabemos que Él nunca miente.\n\nCaminar por fe significa seguir orando cuando la respuesta tarda, seguir siendo fiel cuando nadie nos aplaude y seguir alabando al Señor aun en medio del valle oscuro. El versículo seis nos regala una verdad preciosa: Dios recompensa y bendice a quienes lo buscan con un corazón sincero.\n\nCada prueba que atravesamos es una oportunidad para que nuestra fe se fortalezca como el oro probado en el fuego. Acércate hoy a Dios con plena confianza, sabiendo que tu búsqueda nunca es en vano.",
+            "application": "Da hoy un paso concreto de obediencia en fe y evita hablar palabras de derrota; declara las promesas de Dios sobre tu vida y tu familia.",
+            "prayer": "Señor, aumenta mi fe cada día. Aunque no siempre entienda todos tus caminos, creo en tu fidelidad y sé que recompensas a quienes te buscan de todo corazón. Guíame hoy en tu verdad. Amén."
+      },
+      {
+            "id": "lib-21",
+            "title": "La alegría de congregarnos como familia de fe",
+            "ref": "Salmos 122:1 y Hebreos 10:24-25",
+            "verse": "Yo me alegré con los que me decían: A la casa de Jehová iremos. Y considerémonos unos a otros para estimularnos al amor y a las buenas obras; no dejando de congregarnos, como algunos tienen por costumbre, sino exhortándonos.",
+            "body": "Dios no nos diseñó para vivir la fe en aislamiento. Desde el principio, el Señor formó un pueblo, una familia espiritual donde nos sostenemos, nos animamos y crecemos juntos. Cuando un carbón encendido se separa del fuego, poco a poco se enfría y se apaga; pero mientras permanece junto a los demás, el fuego se mantiene vivo.\n\nReunirnos en nuestra iglesia MEFS cada jueves y domingo no es una simple obligación religiosa, sino un privilegio maravilloso. Allí adoramos juntos, recibimos la enseñanza de la Palabra, compartimos nuestras peticiones de oración y nos fortalecemos mutuamente para enfrentar los desafíos de la semana.\n\nAdemás, tu presencia en el culto bendice a otros hermanos. A veces una sola sonrisa tuya o un «Dios te bendiga» sincero es exactamente el consuelo que otro hermano necesitaba recibir ese día.",
+            "application": "Prepara tu corazón con alegría para el próximo culto de nuestra iglesia e invita o anima a algún hermano que haya estado faltando a reunirse nuevamente.",
+            "prayer": "Señor, gracias por nuestra iglesia Ministerio Evangelístico Fuego Santo y por nuestros pastores y hermanos. Mantén vivo en nosotros el gozo de congregarnos, adorarte juntos y animarnos en el amor. Amén."
+      },
+      {
+            "id": "lib-22",
+            "title": "Palabras que edifican y traen gracia",
+            "ref": "Efesios 4:29 y Proverbios 16:24",
+            "verse": "Ninguna palabra corrompida salga de vuestra boca, sino la que sea buena para la necesaria edificación, a fin de dar gracia a los oyentes. Panal de miel son los dichos suaves; suavidad al alma y medicina para los huesos.",
+            "body": "Nuestras palabras tienen un poder inmenso: pueden herir profundamente o pueden sanar un corazón quebrantado. En el trato diario con la familia, los vecinos o incluso dentro de la comunidad, es muy fácil responder con impaciencia, criticar o repetir comentarios que no edifican.\n\nLa Palabra de Dios nos enseña a pasar nuestras palabras por un filtro de amor antes de hablar: ¿es verdad?, ¿es necesario?, ¿va a edificar y dar gracia a quien me escucha? Proverbios compara las palabras amables y sabias con un panal de miel que trae dulzura al alma y salud al cuerpo.\n\nCuando le pedimos al Espíritu Santo que gobierne nuestra lengua, nos convertimos en instrumentos de paz y bendición en nuestro hogar y en todo lugar donde Dios nos ponga.",
+            "application": "Proponte hoy no expresar ninguna crítica ni queja innecesaria; en su lugar, dile una palabra de ánimo y aprecio a un familiar o hermano en Cristo.",
+            "prayer": "Señor, pon guarda a mi boca y vigila la puerta de mis labios. Que hoy salgan de mí palabras llenas de gracia, sabiduría y consuelo que edifiquen a quienes me rodean y glorifiquen tu nombre. Amén."
+      },
+      {
+            "id": "lib-23",
+            "title": "El Dios que sana y restaura el corazón",
+            "ref": "Salmos 147:3-5",
+            "verse": "Él sana a los quebrantados de corazón, y venda sus heridas. Él cuenta el número de las estrellas; a todas ellas llama por sus nombres. Grande es el Señor nuestro, y de mucho poder; y su entendimiento es infinito.",
+            "body": "Resulta asombroso ver cómo el salmista une dos verdades que a veces nos cuesta juntar: el mismo Dios tan inmenso que cuenta las estrellas del universo y las llama por su nombre, es el Padre tierno que se inclina para vendar personalmente las heridas de un corazón quebrantado.\n\nHay dolores que nadie más conoce: la pérdida de un ser querido, una decepción familiar, la soledad o el cansancio de una enfermedad prolongada. Pero delante del Señor ninguna lágrima pasa inadvertida. Él no te apura ni te juzga por estar herido; Él se acerca con compasión para sanarte desde lo más profundo.\n\nSi hoy sientes tu corazón cansado o dolido, no te escondas de Dios. Acércate a Él con total confianza, porque sus manos llenas de misericordia saben restaurar lo que parecía roto para siempre.",
+            "application": "Si llevas una herida emocional o tristeza silenciosa, preséntala hoy al Señor en oración y permite que su consuelo abrace tu corazón.",
+            "prayer": "Padre compasivo, tú conoces cada herida visible e invisible de mi alma. Acércate hoy con tu bálsamo de paz, sana los corazones quebrantados de nuestra iglesia y recuérdanos tu inmenso amor. Amén."
+      },
+      {
+            "id": "lib-24",
+            "title": "Sabiduría del cielo para nuestras decisiones",
+            "ref": "Santiago 1:5-6",
+            "verse": "Y si alguno de vosotros tiene falta de sabiduría, pídala a Dios, el cual da a todos abundantemente y sin reproche, y le será dada. Pero pida con fe, no dudando nada.",
+            "body": "Todos atravesamos momentos en los que no sabemos qué camino tomar o cómo aconsejar a un ser querido. A veces nos da vergüenza reconocer que no tenemos todas las respuestas, pero la Biblia nos asegura que reconocer nuestra necesidad es precisamente el comienzo de la verdadera sabiduría.\n\nSantiago nos revela el carácter generoso de nuestro Padre celestial: Dios no se molesta cuando le pedimos dirección, ni nos reprocha por haber cometido errores antes. Al contrario, Él entrega su sabiduría de manera abundante a todo aquel que se la pide con fe y humildad.\n\nLa sabiduría que viene de lo alto no es astucia para salir ganando sobre otros, sino claridad espiritual para actuar con justicia, paz, misericordia y obediencia a la Palabra de Dios.",
+            "application": "Presenta hoy delante de Dios aquel asunto o decisión familiar donde necesitas claridad, y espera con calma su guía a través de la oración y las Escrituras.",
+            "prayer": "Señor, fuente de toda sabiduría, reconozco que necesito tu dirección en cada paso. Dame hoy discernimiento, prudencia y paz para tomar decisiones que honren tu nombre y bendigan a mi familia. Amén."
+      },
+      {
+            "id": "lib-25",
+            "title": "Humildad y servicio al estilo de Jesús",
+            "ref": "Filipenses 2:3-5",
+            "verse": "Nada hagáis por contienda o por vanagloria; antes bien con humildad, estimando cada uno a los demás como superiores a él mismo; no mirando cada uno por lo suyo propio, sino cada cual también por lo de los otros. Haya, pues, en vosotros este sentir que hubo también en Cristo Jesús.",
+            "body": "El mundo suele enseñar que la grandeza consiste en ser servido, en sobresalir y en imponer nuestra propia voluntad. Sin embargo, en el Reino de Dios los valores son completamente distintos: el mismo Hijo de Dios se ciñó una toalla y lavó los pies de sus discípulos para dejarnos ejemplo de humildad y amor.\n\nTener el mismo sentir de Cristo transforma nuestras familias y nuestra iglesia. Cuando dejamos de buscar reconocimiento propio y comenzamos a interesarnos sinceramente por el bienestar de los demás, desaparecen las divisiones y florece la unidad.\n\nServir a Dios en lo pequeño —abrir una puerta con una sonrisa, ordenar una silla, orar por un enfermo o escuchar con paciencia— tiene un valor eterno delante de los ojos del Señor.",
+            "application": "Busca hoy una oportunidad sencilla para servir a alguien en tu casa o en la iglesia sin esperar elogios ni reconocimiento, haciéndolo solo por amor a Cristo.",
+            "prayer": "Señor Jesús, forma en mí tu mismo sentir de humildad y servicio. Líbrame del orgullo y del egoísmo, y enséñame a amar y valorar a cada hermano con un corazón sincero y generoso. Amén."
+      },
+      {
+            "id": "lib-26",
+            "title": "La esperanza viva que nunca defrauda",
+            "ref": "Romanos 15:13",
+            "verse": "Y el Dios de esperanza os llene de todo gozo y paz en el creer, para que abundéis en esperanza por el poder del Espíritu Santo.",
+            "body": "Cuando las noticias del mundo hablan de conflictos, temores e incertidumbre, es fácil que el corazón se llene de pesimismo. Pero los hijos de Dios tenemos una fuente distinta de confianza: servimos al «Dios de esperanza», quien tiene el futuro en sus manos y cuya promesa de vida eterna en Cristo es firme y segura.\n\nObserva que esta esperanza no es fruto del esfuerzo humano ni de negar la realidad, sino obra del Espíritu Santo en quienes creen en el Señor. A medida que confiamos en Dios, Él llena nuestro interior de gozo y paz, haciéndonos rebosar de esperanza incluso en temporadas difíciles.\n\nAdemás, una persona llena de esperanza se convierte en un faro de luz para su familia y su vecindario. Hoy puedes transmitir calma y fe a quienes te rodean porque tu confianza está anclada en Cristo.",
+            "application": "Comparte hoy una palabra de esperanza basada en la Biblia con alguien que esté preocupado o desanimado, recordándole que Dios sigue obrando.",
+            "prayer": "Dios de esperanza, llena hoy mi corazón de todo gozo y paz al creer en ti. Que por el poder de tu Espíritu Santo abunde en mí una esperanza viva que ilumine a mi familia y a mi comunidad. Amén."
+      },
+      {
+            "id": "lib-27",
+            "title": "Fructíferos en toda etapa de la vida",
+            "ref": "Salmos 92:12-15",
+            "verse": "El justo florecerá como la palmera; crecerá como cedro en el Líbano. Plantados en la casa de Jehová, en los atrios de nuestro Dios florecerán. Aun en la vejez fructificarán; estarán vigorosos y verdes, para anunciar que Jehová mi fortaleza es recto.",
+            "body": "Qué hermosa promesa nos regala el Salmo 92, especialmente para los hermanos y hermanas con más años de camino en el Señor. Mientras la sociedad a veces valora a las personas solo por su juventud o rapidez, Dios declara que quienes permanecen plantados en su casa siguen dando fruto precioso aun en la vejez.\n\nLa palmera soporta vientos fuertes porque tiene raíces profundas que buscan agua bajo la tierra, y el cedro se mantiene firme y aromático por décadas. Así es el creyente que alimenta su vida espiritual día tras día: su oración tiene peso, su testimonio inspira a las nuevas generaciones y su fidelidad anuncia que Dios es recto y bueno.\n\nNunca pienses que tu tiempo útil para Dios ya pasó. Mientras tengas aliento, el Señor sigue usando tu oración, tu consejo sabio y tu ejemplo para bendecir a toda la iglesia.",
+            "application": "Agradece hoy a Dios por los años de vida y experiencia que te ha dado, y ora especialmente por los niños y jóvenes de nuestra iglesia para que crezcan firmes en la fe.",
+            "prayer": "Señor, gracias porque en ti nunca perdemos el propósito. Mantén mis raíces profundas en tu casa y en tu Palabra para seguir dando fruto de amor, oración y testimonio fiel todos los días de mi vida. Amén."
+      },
+      {
+            "id": "lib-28",
+            "title": "Luz del mundo y sal de la tierra",
+            "ref": "Mateo 5:14-16",
+            "verse": "Vosotros sois la luz del mundo; una ciudad asentada sobre un monte no se puede esconder... Así alumbre vuestra luz delante de los hombres, para que vean vuestras buenas obras, y glorifiquen a vuestro Padre que está en los cielos.",
+            "body": "Jesús no nos dijo «traten de ser luz algún día», sino «vosotros sois la luz del mundo». Cuando Cristo habita en nuestro corazón, su luz comienza a reflejarse a través de nuestra conducta diaria, nuestra honestidad, nuestra paciencia y nuestra manera de tratar a los demás.\n\nUna pequeña vela no hace ruido, pero basta para iluminar una habitación oscura. De la misma manera, no necesitamos grandes escenarios para dar testimonio del evangelio: nuestra casa, el almacén del barrio, el consultorio médico o el lugar de trabajo son los espacios donde Dios quiere que brille su amor a través de nosotros.\n\nEl propósito final de nuestras buenas obras nunca es recibir aplausos para nosotros mismos, sino que quienes nos conocen puedan ver la bondad de Dios y deseen acercarse también a nuestro Padre celestial.",
+            "application": "Actúa hoy con especial amabilidad, paciencia y honestidad en cada lugar que visites, recordando que representas a Jesucristo delante de los demás.",
+            "prayer": "Señor Jesús, luz del mundo, brilla hoy a través de mi vida. Que mi manera de hablar, tratar a mi prójimo y servir refleje tu amor y lleve a otros a glorificar a nuestro Padre celestial. Amén."
+      },
+      {
+            "id": "lib-29",
+            "title": "El Señor pelea nuestras batallas",
+            "ref": "Éxodo 14:13-14",
+            "verse": "Y Moisés dijo al pueblo: No temáis; estad firmes, y ved la salvación que Jehová hará hoy con vosotros... Jehová peleará por vosotros, y vosotros estaréis tranquilos.",
+            "body": "Israel se encontraba atrapado entre el mar Rojo al frente y el poderoso ejército de Egipto detrás. No tenían armas ni escape posible. En medio del pánico colectivo, Dios dio a través de Moisés una palabra que trajo calma inmediata: no teman, manténganse firmes y vean la salvación del Señor.\n\nHay batallas en la vida que simplemente exceden nuestras fuerzas: un diagnóstico complejo, un conflicto familiar antiguo o una puerta que parece completamente cerrada. Cuando intentamos pelear esas batallas con angustia y desesperación, terminamos agotados. Pero cuando nos detenemos a confiar en Dios, abrimos paso a su intervención sobrenatural.\n\nEstar tranquilos en el Señor no es indiferencia, sino fe serena. El mismo Dios que abrió camino en medio del mar sigue teniendo poder hoy para abrir sendas donde no parece haber salida.",
+            "application": "Entrega hoy a Dios aquella batalla que no puedes resolver por ti mismo y decide descansar en su fidelidad sin dejarte arrastrar por el miedo.",
+            "prayer": "Señor todopoderoso, delante de ti no hay muro demasiado alto ni mar imposible de abrir. Hoy me mantengo firme en la fe y pongo mis batallas en tus manos, confiando en que tú peleas por mí y mi familia. Amén."
+      },
+      {
+            "id": "lib-30",
+            "title": "Fieles en lo poco, bendecidos en lo mucho",
+            "ref": "Colosenses 3:23-24",
+            "verse": "Y todo lo que hagáis, hacedlo de corazón, como para el Señor y no para los hombres; sabiendo que del Señor recibiréis la recompensa de la herencia, porque a Cristo el Señor servís.",
+            "body": "Gran parte de nuestra vida transcurre en tareas cotidianas y silenciosas: cuidar del hogar, acompañar a un familiar, cumplir con el trabajo, preparar una comida o apoyar una actividad sencilla de la iglesia. A veces podemos pensar que esas labores pequeñas no tienen importancia espiritual.\n\nSin embargo, la Escritura dignifica cada tarea diaria cuando la hacemos con amor y excelencia para el Señor. No servimos buscando la aprobación cambiante de las personas, sino sabiendo que Cristo ve cada esfuerzo oculto y valora profundamente nuestra fidelidad.\n\nCuando cambiamos la actitud y hacemos todo «de corazón, como para el Señor», hasta las responsabilidades más comunes se convierten en un acto hermoso de adoración a Dios.",
+            "application": "Elige hoy una tarea cotidiana que normalmente haces con cansancio o rutina y realízala con alegría ofreciéndola como una ofrenda de amor al Señor.",
+            "prayer": "Señor Jesús, te entrego mis manos, mi tiempo y todas las tareas de este día. Ayúdame a hacer cada cosa de corazón, con fidelidad y alegría, sabiendo que en todo te sirvo a ti. Amén."
+      },
+      {
+            "id": "lib-31",
+            "title": "El buen Pastor que nos lleva hasta la meta",
+            "ref": "Filipenses 1:6 y Judas 1:24",
+            "verse": "Estando persuadido de esto, que el que comenzó en vosotros la buena obra, la perfeccionará hasta el día de Jesucristo. Y a aquel que es poderoso para guardaros sin caída, y presentaros sin mancha delante de su gloria con gran alegría.",
+            "body": "Al mirar nuestra propia vida, a veces notamos todo lo que todavía nos falta por mejorar y podemos sentirnos desanimados. Pero el evangelio nos trae una noticia maravillosa: nuestra salvación y crecimiento espiritual no dependen solo de nuestra constancia, sino de la fidelidad de Dios, quien nunca deja una obra a medias.\n\nEl Señor que te llamó por tu nombre y comenzó su buena obra en tu corazón sigue trabajando en ti con paciencia cada día. Él utiliza las alegrías, las enseñanzas de la iglesia, las oraciones y aun las pruebas para moldear en nosotros el carácter de Cristo.\n\nCamina hoy con profunda paz y gratitud: Dios es poderoso para guardarte sin caída y sostenerte fiel hasta el día glorioso en que estemos para siempre en su presencia.",
+            "application": "Agradece hoy al Señor por el día en que lo conociste y pídele que siga perfeccionando su buena obra en tu carácter y en toda tu familia.",
+            "prayer": "Padre eterno, gracias porque comenzaste una buena obra en mi vida y eres fiel para completarla. Guárdame sin caída en tus caminos, fortalece a nuestra iglesia MEFS y llévanos con gozo hasta tu presencia. Amén."
+      }
+];
+
+    function getTodaysDevotional() {
+      const now = new Date();
+      const todayStr = toDateStr(now);
+      // 1. Si el administrador programó un devocional específico para la fecha de hoy, se muestra ese
+      const scheduled = (appData.devotionals || []).find(d => d && d.date === todayStr);
+      if (scheduled) return { ...scheduled, isCustom: true, displayDate: todayStr };
+
+      // 2. Rotación automática diaria usando el número de día absoluto (cambia todos los días a las 00:00)
+      const dayNumber = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+      const idx = ((dayNumber % DAILY_DEVOTIONALS_LIBRARY.length) + DAILY_DEVOTIONALS_LIBRARY.length) % DAILY_DEVOTIONALS_LIBRARY.length;
+      return { ...DAILY_DEVOTIONALS_LIBRARY[idx], isCustom: false, displayDate: todayStr };
+    }
+
+    function formatDevoParagraphs(text) {
+      return String(text || "")
+        .split(/\n\s*\n/)
+        .map(p => p.trim())
+        .filter(Boolean)
+        .map(p => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
+        .join("");
     }
 
     function getDefaultData() {
@@ -2178,18 +2527,21 @@
       }
 
       const devoBox = document.getElementById("homeDevoContent");
-      if (appData.devotionals.length === 0) {
-        devoBox.innerHTML = `<p>No hay devocionales cargados todavía.</p>`;
+      const todayDevo = getTodaysDevotional();
+      if (!todayDevo) {
+        devoBox.innerHTML = `<p>No hay devocional disponible hoy.</p>`;
       } else {
-        const dayIndex = new Date().getDate() % appData.devotionals.length;
-        const d = appData.devotionals[dayIndex];
+        const firstParagraph = String(todayDevo.body || "").split(/\n\s*\n/)[0] || "";
         devoBox.innerHTML = `
-          <div class="event-title">${escapeHtml(d.title)}</div>
-          <div class="devo-verse">
-            “${escapeHtml(d.verse)}”
-            <span class="devo-ref">— ${escapeHtml(d.ref)}</span>
+          <div class="devo-daily-meta">
+            <span class="event-date-pill">📅 ${formatDateLong(todayDevo.displayDate)}</span>
           </div>
-          <p>${escapeHtml(d.body)}</p>
+          <div class="event-title">${escapeHtml(todayDevo.title)}</div>
+          <div class="devo-verse">
+            “${escapeHtml(todayDevo.verse)}”
+            <span class="devo-ref">— ${escapeHtml(todayDevo.ref)} (RVR1960)</span>
+          </div>
+          <p>${escapeHtml(firstParagraph)}</p>
         `;
       }
     }
@@ -2400,45 +2752,106 @@
     }
 
     // =========================================================================
-    // DEVOCIONALES + LECTURA EN VOZ ALTA
+    // DEVOCIONALES + LECTURA EN VOZ ALTA (COMPATIBLE CON ANDROID Y iOS)
     // =========================================================================
+    let currentUtterance = null;
+    let cachedSpanishVoice = null;
+
+    function loadSpanishVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (voices.length === 0) return cachedSpanishVoice;
+      const preferredLangs = ["es-cl", "es-mx", "es-419", "es-us", "es-es", "es"];
+      for (const lang of preferredLangs) {
+        const found = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lang));
+        if (found) {
+          cachedSpanishVoice = found;
+          return found;
+        }
+      }
+      return null;
+    }
+
+    if ("speechSynthesis" in window) {
+      loadSpanishVoice();
+      if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadSpanishVoice;
+      }
+    }
+
     function speakDevo(id) {
       if (!("speechSynthesis" in window)) {
         showToast("Tu navegador no soporta lectura en voz alta.");
         return;
       }
+      const synth = window.speechSynthesis;
       if (speakingId === id) {
-        window.speechSynthesis.cancel();
+        synth.cancel();
+        currentUtterance = null;
         speakingId = null;
         renderDevotionals();
         return;
       }
-      const d = appData.devotionals.find(x => x.id === id);
+      const todayDevo = getTodaysDevotional();
+      const d = (todayDevo && todayDevo.id === id)
+        ? todayDevo
+        : (appData.devotionals || []).find(x => x.id === id) || DAILY_DEVOTIONALS_LIBRARY.find(x => x.id === id);
       if (!d) return;
 
-      window.speechSynthesis.cancel();
-      const text = `${d.title}. Lectura bíblica en ${d.ref}. ${d.verse}. Reflexión: ${d.body}. Oración: ${d.prayer}`;
+      if (synth.speaking || synth.pending) {
+        synth.cancel();
+      }
+      if (synth.paused) {
+        synth.resume();
+      }
+
+      const appText = d.application ? ` Aplicación para hoy: ${d.application}` : "";
+      const text = `${d.title}. Lectura bíblica en ${d.ref}. ${d.verse}. Reflexión: ${d.body}.${appText} Oración: ${d.prayer}`;
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "es-ES";
-      utter.rate = 0.92;
-      utter.onend = () => { speakingId = null; renderDevotionals(); };
-      utter.onerror = () => { speakingId = null; renderDevotionals(); };
+      const voice = loadSpanishVoice();
+      if (voice) {
+        utter.voice = voice;
+        utter.lang = voice.lang;
+      } else {
+        utter.lang = "es-ES";
+      }
+      utter.rate = 0.95;
+      utter.pitch = 1.0;
+      utter.volume = 1.0;
+
+      utter.onend = () => {
+        currentUtterance = null;
+        speakingId = null;
+        renderDevotionals();
+      };
+      utter.onerror = () => {
+        currentUtterance = null;
+        speakingId = null;
+        renderDevotionals();
+      };
+
+      currentUtterance = utter;
       speakingId = id;
+      // En iOS, speak() debe ejecutarse inmediatamente dentro del toque del usuario
+      synth.speak(utter);
       renderDevotionals();
-      window.speechSynthesis.speak(utter);
     }
 
     function renderDevotionals() {
       const container = document.getElementById("devosList");
-      if (appData.devotionals.length === 0) {
-        container.innerHTML = `<div class="empty-state">No hay devocionales registrados aún.</div>`;
-        return;
-      }
+      const adminPanel = document.getElementById("adminDevosManage");
+      const d = getTodaysDevotional();
 
-      container.innerHTML = appData.devotionals.map(d => {
+      if (!d) {
+        container.innerHTML = `<div class="empty-state">No hay devocional disponible hoy.</div>`;
+      } else {
         const isPlaying = speakingId === d.id;
-        return `
+        container.innerHTML = `
           <article class="card devo-card">
+            <div class="devo-daily-meta">
+              <span class="event-date-pill">📅 ${formatDateLong(d.displayDate)}</span>
+              <span class="badge badge-soon">Devocional del Día</span>
+            </div>
             <div class="card-header">
               <h3 class="card-title">📖 ${escapeHtml(d.title)}</h3>
               <button class="btn btn-sm ${isPlaying ? "btn-gold" : "btn-primary"}" onclick="speakDevo('${d.id}')">
@@ -2447,40 +2860,85 @@
             </div>
             <div class="devo-verse">
               “${escapeHtml(d.verse)}”
-              <span class="devo-ref">— ${escapeHtml(d.ref)}</span>
+              <span class="devo-ref">— ${escapeHtml(d.ref)} (RVR1960)</span>
             </div>
-            <p>${escapeHtml(d.body)}</p>
+            <div class="devo-body">
+              ${formatDevoParagraphs(d.body)}
+            </div>
+            ${d.application ? `
+              <div class="devo-app">
+                <strong>💡 Aplicación para hoy:</strong> ${escapeHtml(d.application)}
+              </div>
+            ` : ""}
             <div class="devo-prayer">
               <strong>🙏 Oración:</strong> ${escapeHtml(d.prayer)}
             </div>
-            ${isAdmin ? `
+            ${isAdmin && d.isCustom ? `
               <div class="admin-actions" style="margin-top:0.85rem;">
-                <button class="btn btn-sm btn-outline" onclick="openDevoModal('${d.id}')">✏️ Editar</button>
-                <button class="btn btn-sm btn-danger" onclick="deleteDevo('${d.id}')">🗑️ Eliminar</button>
+                <button class="btn btn-sm btn-outline" onclick="openDevoModal('${d.id}')">✏️ Editar este devocional</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteDevo('${d.id}')">🗑️ Eliminar (volver al automático)</button>
               </div>
             ` : ""}
           </article>
         `;
-      }).join("");
+      }
+
+      // Panel visible SOLO para el Administrador para gestionar devocionales programados por fecha
+      if (isAdmin) {
+        const customDevos = (appData.devotionals || []).filter(x => x && x.date);
+        customDevos.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+        adminPanel.style.display = "block";
+        adminPanel.innerHTML = `
+          <div class="card-header" style="margin-bottom:0.65rem;">
+            <h3 class="card-title">🛠️ Devocionales programados por el Admin (${customDevos.length})</h3>
+          </div>
+          <p class="section-subtitle" style="margin-bottom:0.85rem;">
+            La app cambia automáticamente cada día usando la biblioteca de 31 devocionales bíblicos. Si deseas mostrar un mensaje especial en una fecha exacta, prográmalo con el botón <strong>➕ Programar Devocional</strong>.
+          </p>
+          ${customDevos.length === 0
+            ? `<div class="empty-state">No hay devocionales personalizados programados. Se está usando la rotación diaria automática.</div>`
+            : `<div class="item-list">${customDevos.map(cd => `
+                <div class="event-card">
+                  <div class="event-date-row">
+                    <span class="event-date-pill">📅 ${formatDateLong(cd.date)}</span>
+                  </div>
+                  <div class="event-title">📖 ${escapeHtml(cd.title)}</div>
+                  <div class="event-desc">${escapeHtml(cd.ref)}</div>
+                  <div class="admin-actions">
+                    <button class="btn btn-sm btn-outline" onclick="openDevoModal('${cd.id}')">✏️ Editar</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteDevo('${cd.id}')">🗑️ Eliminar</button>
+                  </div>
+                </div>
+              `).join("")}</div>`
+          }
+        `;
+      } else {
+        adminPanel.style.display = "none";
+        adminPanel.innerHTML = "";
+      }
     }
 
     function openDevoModal(id = null) {
       document.getElementById("devoId").value = id || "";
       if (id) {
-        const d = appData.devotionals.find(x => x.id === id);
+        const d = (appData.devotionals || []).find(x => x.id === id);
         if (!d) return;
-        document.getElementById("devoModalTitle").textContent = "Editar Devocional";
-        document.getElementById("devoTitle").value = d.title;
-        document.getElementById("devoRef").value = d.ref;
-        document.getElementById("devoVerse").value = d.verse;
-        document.getElementById("devoBody").value = d.body;
-        document.getElementById("devoPrayer").value = d.prayer;
+        document.getElementById("devoModalTitle").textContent = "Editar Devocional Programado";
+        document.getElementById("devoDate").value = d.date || toDateStr(new Date());
+        document.getElementById("devoTitle").value = d.title || "";
+        document.getElementById("devoRef").value = d.ref || "";
+        document.getElementById("devoVerse").value = d.verse || "";
+        document.getElementById("devoBody").value = d.body || "";
+        document.getElementById("devoApp").value = d.application || "";
+        document.getElementById("devoPrayer").value = d.prayer || "";
       } else {
-        document.getElementById("devoModalTitle").textContent = "Nuevo Devocional";
+        document.getElementById("devoModalTitle").textContent = "Programar Devocional";
+        document.getElementById("devoDate").value = toDateStr(new Date());
         document.getElementById("devoTitle").value = "";
         document.getElementById("devoRef").value = "";
         document.getElementById("devoVerse").value = "";
         document.getElementById("devoBody").value = "";
+        document.getElementById("devoApp").value = "";
         document.getElementById("devoPrayer").value = "";
       }
       openModal("modalDevo");
@@ -2490,28 +2948,35 @@
       e.preventDefault();
       const id = document.getElementById("devoId").value;
       const obj = {
-        id: id || "dev-" + Date.now(),
+        id: id || "cdev-" + Date.now(),
+        date: document.getElementById("devoDate").value,
         title: document.getElementById("devoTitle").value.trim(),
         ref: document.getElementById("devoRef").value.trim(),
         verse: document.getElementById("devoVerse").value.trim(),
         body: document.getElementById("devoBody").value.trim(),
+        application: document.getElementById("devoApp").value.trim(),
         prayer: document.getElementById("devoPrayer").value.trim()
       };
+      if (!Array.isArray(appData.devotionals)) appData.devotionals = [];
       if (id) {
         const idx = appData.devotionals.findIndex(x => x.id === id);
         if (idx !== -1) appData.devotionals[idx] = obj;
+        else appData.devotionals.unshift(obj);
       } else {
-        appData.devotionals.unshift(obj);
+        // Si ya había uno programado para esa misma fecha, lo reemplaza
+        const sameDateIdx = appData.devotionals.findIndex(x => x && x.date === obj.date);
+        if (sameDateIdx !== -1) appData.devotionals[sameDateIdx] = obj;
+        else appData.devotionals.unshift(obj);
       }
       await saveData();
       closeModal("modalDevo");
       renderAll();
-      showToast("Devocional publicado en tiempo real");
+      showToast("Devocional programado en tiempo real");
     }
 
     async function deleteDevo(id) {
-      if (!confirm("¿Deseas eliminar este devocional?")) return;
-      appData.devotionals = appData.devotionals.filter(x => x.id !== id);
+      if (!confirm("¿Deseas eliminar este devocional programado?")) return;
+      appData.devotionals = (appData.devotionals || []).filter(x => x.id !== id);
       await saveData();
       renderAll();
       showToast("Devocional eliminado");
@@ -2914,6 +3379,16 @@
       closeModal,
       handleInstallClick
     });
+
+    let lastRenderedDateStr = toDateStr(new Date());
+    setInterval(() => {
+      const nowStr = toDateStr(new Date());
+      if (nowStr !== lastRenderedDateStr) {
+        lastRenderedDateStr = nowStr;
+        renderHome();
+        renderDevotionals();
+      }
+    }, 60000);
 
     initFontScale();
     renderAll();
